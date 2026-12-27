@@ -11,8 +11,12 @@ import os
 import resource
 import signal
 import tempfile
+import threading
 from collections.abc import Callable
 from typing import Any
+
+# Teto de leituras simultâneas no processo todo, somando requisições diferentes da API.
+_VAGAS = threading.BoundedSemaphore(4)
 
 
 class ErroLeitura(Exception):
@@ -44,7 +48,8 @@ def _filho(canal, funcao, args, memoria_mb: int, tmp: str) -> None:
 def executar_isolado(funcao: Callable, *args: Any, tempo_s: float, memoria_mb: int) -> Any:
     ctx = _contexto()
     recebe, envia = ctx.Pipe(duplex=False)
-    with tempfile.TemporaryDirectory(prefix="extrator-", ignore_cleanup_errors=True) as tmp:
+    pasta = tempfile.TemporaryDirectory(prefix="extrator-", ignore_cleanup_errors=True)
+    with _VAGAS, pasta as tmp:
         processo = ctx.Process(target=_filho, args=(envia, funcao, args, memoria_mb, tmp))
         processo.start()
         envia.close()

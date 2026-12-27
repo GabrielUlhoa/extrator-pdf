@@ -1,5 +1,6 @@
 """API HTTP para envio em lote, revisão e exportação."""
 
+import asyncio
 import re
 import secrets
 import tempfile
@@ -78,13 +79,19 @@ def criar_app(config: Config | None = None, cliente=None) -> FastAPI:
     config = config or obter_config()
     dados = Armazenamento(config.dir_dados)
     if cliente is None and config.tem_chave:
-        orcamento = Orcamento(config.dir_dados / "gastos.json", config.limite_usd)
+        orcamento = Orcamento(config.arquivo_gastos, config.limite_usd)
         cliente = ClienteClaude(config, orcamento)
 
     @asynccontextmanager
     async def ciclo(_: FastAPI):
-        await run_in_threadpool(dados.expurgar, config.retencao_horas)
+        async def expurgar_sempre():
+            while True:
+                await run_in_threadpool(dados.expurgar, config.retencao_horas)
+                await asyncio.sleep(3600)
+
+        tarefa = asyncio.create_task(expurgar_sempre())
         yield
+        tarefa.cancel()
 
     def autorizar(request: Request) -> None:
         # Navegadores enviam Origin em POST entre sites: outra página não pode usar esta API.

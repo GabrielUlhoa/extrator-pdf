@@ -55,14 +55,15 @@ def _agrupar(pagina: Pagina) -> list[Linha]:
         return []
     altura = median(p.base - p.topo for p in pagina.palavras)
     grupos: list[list[Palavra]] = []
+    media = 0.0
     for palavra in sorted(pagina.palavras, key=lambda p: (p.topo + p.base) / 2):
         centro = (palavra.topo + palavra.base) / 2
-        if grupos:
-            centros = [(p.topo + p.base) / 2 for p in grupos[-1]]
-            if centro - sum(centros) / len(centros) <= 0.5 * altura:
-                grupos[-1].append(palavra)
-                continue
+        if grupos and centro - media <= 0.5 * altura:
+            grupos[-1].append(palavra)
+            media += (centro - media) / len(grupos[-1])
+            continue
         grupos.append([palavra])
+        media = centro
     linhas = []
     for grupo in grupos:
         grupo.sort(key=lambda p: p.x0)

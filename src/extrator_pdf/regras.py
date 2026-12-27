@@ -47,19 +47,29 @@ ROTULOS_EMISSAO = [
     r"^data\b",
 ]
 ROTULOS_TOTAL = [
-    r"valor total d[ao]\b[^:]*",
-    r"total (?:geral|a pagar|pago|d[aoe]s? \w+)",
-    r"valor (?:total|pago|recebido|final)",
-    r"^total\b",
+    r"total (?:geral|a pagar|pago|liquido|final|da \w+|do (?:recibo|cupom|documento|pedido))",
+    r"valor (?:pago|recebido|final|liquido|a pagar)",
+    r"valor total(?! d[aoe]s? (?:produt|servic|iten|mercador))",
+    r"^total\b(?! d[aoe]s? (?:produt|servic|iten|mercador))",
+    r"total d[aoe]s? (?:produtos|servicos|itens|mercadorias)",
 ]
-FORA_TOTAL = r"subtotal|sub-total|tribut|impost|descont|itens?:"
+FORA_TOTAL = r"subtotal|sub-total|tribut|impost|descont|itens?:|\bquantidade\b"
+FORA_NUMERO = (
+    r"cnpj|cpf|\btel|pedido|contrato|\bserie\b|\bordem\b|\bcep\b"
+    r"|\b(?:rua|r\.|av|avenida|travessa|rodovia|alameda|praca|estrada|endereco)\b"
+)
+FORA_DATA = r"venc|validade|entrega|saida|nascimento|previs"
+AJUSTES = (
+    r"\b(?:frete|descontos?|abatimentos?|acrescimos?|juros|multa|seguro|gorjeta"
+    r"|taxa de (?:entrega|servico)|outras despesas)\b"
+)
 EMISSOR = (
     r"\b(?:emitente|prestador|emissor|fornecedor|beneficiario|recebedor|favorecido|"
     r"vendedor|cedente)\b"
 )
 CLIENTE = (
     r"\b(?:destinatario|tomador|cliente|pagador|comprador|consumidor|sacado|"
-    r"contratante)\b"
+    r"contratante|transportador|transportadora|entregador|intermediador)\b"
 )
 ROTULO_NOME = r"razao social|nome(?: empresarial| fantasia)?|empresa"
 EMPRESA = r"\b(?:ltda|me|epp|mei|eireli|s\.?/?a\.?|cia)\b\.?$"
@@ -73,12 +83,15 @@ class Extracao:
     documento: Documento
     # Menor confiança de OCR entre as palavras que formaram cada campo.
     confianca: dict[str, float] = field(default_factory=dict)
+    # Pares (campo, explicação) de ambiguidades que só uma pessoa deve resolver.
+    avisos: list[tuple[str, str]] = field(default_factory=list)
 
 
 @dataclass
 class Achado:
     valor: object
     palavras: list[Palavra]
+    conflito: bool = False
 
 
 def _busca(texto: str) -> str:
@@ -121,8 +134,14 @@ def _por_rotulo(
     rotulos: list[str],
     interpretar: Callable[[str], tuple[object, int, int] | None],
     fora: str | None = None,
+    comparar_todos: bool = False,
 ) -> Achado | None:
-    """Percorre os rótulos do mais específico ao mais genérico."""
+    """Percorre os rótulos do mais específico ao mais genérico.
+
+    Fica com o primeiro valor, mas marca conflito se o mesmo rótulo (ou qualquer um, com
+    `comparar_todos`) levar a outro valor no restante do documento.
+    """
+    primeiro = None
     for rotulo in rotulos:
         for i, linha in enumerate(linhas):
             for s, segmento in enumerate(linha.segmentos):
@@ -131,11 +150,19 @@ def _por_rotulo(
                 if not m or (fora and re.search(fora, texto)):
                     continue
                 for palavras in _vizinhos(linhas, i, s, m.end()):
-                    achado = interpretar(" ".join(p.texto for p in palavras))
-                    if achado:
+                    trecho = " ".join(p.texto for p in palavras)
+                    if fora and re.search(fora, _busca(trecho)):
+                        continue
+                    if achado := interpretar(trecho):
                         valor, a, b = achado
-                        return Achado(valor, _palavras_do_trecho(palavras, a, b))
-    return None
+                        if primeiro is None:
+                            primeiro = Achado(valor, _palavras_do_trecho(palavras, a, b))
+                        elif valor != primeiro.valor:
+                            primeiro.conflito = True
+                        break
+        if primeiro and not comparar_todos:
+            break
+    return primeiro
 
 
 def _interpretar_data(texto: str):
@@ -158,10 +185,9 @@ def _interpretar_numero(texto: str):
 
 def _interpretar_pagamento(texto: str):
     normal = _busca(texto)
-    for forma, padrao in PAGAMENTOS:
-        if m := re.search(padrao, normal):
-            return forma, m.start(), m.end()
-    return None
+    achados = [(f, *m.span()) for f, padrao in PAGAMENTOS if (m := re.search(padrao, normal))]
+    # Várias formas juntas costumam ser opções a marcar: não dá para saber qual vale.
+    return achados[0] if len(achados) == 1 else None
 
 
 def _tipo(linhas: list[Linha]) -> Achado | None:
@@ -220,7 +246,11 @@ def _cnpj(linhas: list[Linha]) -> Achado | None:
                 palavras = _palavras_do_trecho(segmento.palavras, *m.span())
                 opcoes[papel].append(Achado(valor, palavras))
     # Sem rótulo de emissor, só vale um CNPJ que não esteja marcado como do cliente.
-    return next(iter(opcoes["emissor"] or opcoes[None]), None)
+    validos = opcoes["emissor"] or opcoes[None]
+    if not validos:
+        return None
+    validos[0].conflito = len({a.valor for a in validos}) > 1
+    return validos[0]
 
 
 def _limpar_nome(segmento: Segmento) -> Achado | None:
@@ -275,30 +305,50 @@ def _quantidade_ocr(texto: str, unitario: Decimal, total: Decimal):
     return _limpar_descricao(texto), None
 
 
-def _itens(linhas: list[Linha]) -> tuple[list[Item], list[Palavra]]:
-    inicio = next(
-        (
-            i
-            for i, linha in enumerate(linhas)
-            if re.search(CABECALHO_ITENS, linha.busca)
-            and re.search(COLUNAS_VALOR, linha.busca)
-            and not RE_VALOR.search(linha.texto)
-            and len(linha.segmentos) > 1
-        ),
-        None,
+def _cabecalho(linha: Linha) -> bool:
+    return bool(
+        len(linha.segmentos) > 1
+        and re.search(CABECALHO_ITENS, linha.busca)
+        and re.search(COLUNAS_VALOR, linha.busca)
+        and not RE_VALOR.search(linha.texto)
+        and not re.search(r"total d[aoe]s?\b|" + ROTULO_PAGAMENTO, linha.busca)
     )
-    if inicio is None:
-        return [], []
-    itens, usadas, pendente = [], [], None
-    for linha in linhas[inicio + 1 :]:
+
+
+@dataclass
+class Tabela:
+    itens: list[Item] = field(default_factory=list)
+    palavras: list[Palavra] = field(default_factory=list)
+    linhas: set[int] = field(default_factory=set)  # índices do cabeçalho e dos itens
+    avisos: list[str] = field(default_factory=list)
+
+
+def _itens(linhas: list[Linha]) -> Tabela:
+    t = Tabela()
+    cabecalhos = [i for i, linha in enumerate(linhas) if _cabecalho(linha)]
+    if not cabecalhos:
+        return t
+    t.linhas.update(cabecalhos)
+    pendente = None
+    soltas = 0
+    fim = cabecalhos[0]
+    for i in range(cabecalhos[0] + 1, len(linhas)):
+        linha = linhas[i]
+        if i in t.linhas:
+            continue  # cabeçalho repetido na página seguinte
         if re.search(r"^\W*(?:valor |sub-?)?total\b|tribut|" + ROTULO_PAGAMENTO, linha.busca):
             break
         valores, antes, corte = _numeros_finais(linha)
+        if len(valores) < 2 and re.match(r"\W*(?:valor (?:do )?)?" + AJUSTES, linha.busca):
+            break
+        fim = i
+        t.linhas.add(i)
         bruto = re.sub(r"(?i)\s*r\s?[$s]\s*$", "", antes)
         antes = _limpar_descricao(antes)
         if len(valores) < 2:
-            if not valores and re.search(r"[A-Za-z]{3}", linha.texto):
-                pendente = (linha.texto, linha.palavras)
+            if re.search(r"[A-Za-z]{3}", linha.texto):
+                soltas += pendente is not None or bool(valores)
+                pendente = None if valores else (linha.texto, linha.palavras)
             continue
         # "3 x 10,00 30,00": quantidade sozinha, com a descrição na linha de cima.
         so_quantidade = re.fullmatch(rf"({RE_QTD})\s*(?:un|und|pc|pcs|h)?\s*[xX×*]", antes)
@@ -310,12 +360,17 @@ def _itens(linhas: list[Linha]) -> tuple[list[Item], list[Palavra]]:
             quantidade = ler_valor(so_quantidade[1])
             if pendente:
                 descricao = _limpar_descricao(pendente[0])
-                usadas += pendente[1]
+                t.palavras += pendente[1]
+                pendente = None
         elif com_descricao:
             descricao, quantidade = com_descricao[1], ler_valor(com_descricao[2])
         elif antes:
             descricao, quantidade = _quantidade_ocr(bruto, valores[-2][0], valores[-1][0])
-        itens.append(
+        soltas += pendente is not None
+        pendente = None
+        if descricao and re.match(r"\d+\W*\s", descricao):
+            t.avisos.append(f"Item {len(t.itens) + 1}: a descrição pode incluir código ou número.")
+        t.itens.append(
             Item(
                 descricao=descricao or None,
                 quantidade=quantidade,
@@ -323,27 +378,69 @@ def _itens(linhas: list[Linha]) -> tuple[list[Item], list[Palavra]]:
                 valor_total=valores[-1][0],
             )
         )
-        usadas += _palavras_do_trecho(linha.palavras, 0, corte) + valores[-2][1] + valores[-1][1]
-        pendente = None
-    return itens, usadas
+        t.palavras += (
+            _palavras_do_trecho(linha.palavras, 0, corte) + valores[-2][1] + valores[-1][1]
+        )
+    if soltas or pendente:
+        t.avisos.append("Há texto na tabela que não foi ligado a nenhum item.")
+    if any(i > fim for i in cabecalhos):
+        t.avisos.append("Há mais de uma tabela de itens; pode haver mais de um documento.")
+    return t
+
+
+def _ajustes(linhas: list[Linha]) -> bool:
+    """Frete, desconto e afins mudam o total e não são um campo extraído."""
+    for i, linha in enumerate(linhas):
+        for s, segmento in enumerate(linha.segmentos):
+            m = re.search(AJUSTES, _busca(segmento.texto))
+            if not m:
+                continue
+            for palavras in _vizinhos(linhas, i, s, m.end()):
+                achado = _interpretar_valor(" ".join(p.texto for p in palavras))
+                if achado:
+                    if achado[0] != 0:
+                        return True
+                    break
+    return False
 
 
 def extrair(linhas: list[Linha]) -> Extracao:
-    itens, palavras_itens = _itens(linhas)
+    tabela = _itens(linhas)
+    fora_da_tabela = [linha for i, linha in enumerate(linhas) if i not in tabela.linhas]
     achados = {
         "tipo": _tipo(linhas),
-        "numero": _por_rotulo(linhas, ROTULOS_NUMERO, _interpretar_numero, fora=r"cnpj|cpf|tel"),
-        "data_emissao": _por_rotulo(linhas, ROTULOS_EMISSAO, _interpretar_data, fora=r"vencimento"),
+        "numero": _por_rotulo(fora_da_tabela, ROTULOS_NUMERO, _interpretar_numero, FORA_NUMERO),
+        "data_emissao": _por_rotulo(linhas, ROTULOS_EMISSAO, _interpretar_data, FORA_DATA),
         "emissor_nome": _nome(linhas),
         "emissor_cnpj": _cnpj(linhas),
-        "valor_total": _por_rotulo(linhas, ROTULOS_TOTAL, _interpretar_valor, fora=FORA_TOTAL),
+        "valor_total": _por_rotulo(
+            fora_da_tabela, ROTULOS_TOTAL, _interpretar_valor, FORA_TOTAL, comparar_todos=True
+        ),
         "forma_pagamento": _por_rotulo(linhas, [ROTULO_PAGAMENTO], _interpretar_pagamento),
-        "itens": Achado(itens, palavras_itens) if itens else None,
+        "itens": Achado(tabela.itens, tabela.palavras) if tabela.itens else None,
     }
+    avisos = [("itens", texto) for texto in tabela.avisos]
+    avisos += [
+        (campo, "Há mais de um valor possível no documento.")
+        for campo, a in achados.items()
+        if a and a.conflito
+    ]
+    if _ajustes(fora_da_tabela):
+        avisos.append(("valor_total", "Há frete, desconto ou outro ajuste no documento."))
     documento = Documento(**{campo: a.valor for campo, a in achados.items() if a})
     confianca = {
         campo: min(p.confianca for p in a.palavras)
         for campo, a in achados.items()
         if a and a.palavras
     }
-    return Extracao(documento, confianca)
+    return Extracao(documento, confianca, avisos)
+
+
+def papeis_do_trecho(linhas: list[Linha], trecho: str) -> set[str | None]:
+    """Papéis (emissor, cliente, nenhum) dos segmentos em que o trecho aparece."""
+
+    def compacto(texto: str) -> str:
+        return re.sub(r"[^0-9a-z]", "", _busca(texto))
+
+    alvo = compacto(trecho)
+    return {papel for papel, _, s in _papeis(linhas) if alvo and alvo in compacto(s.texto)}

@@ -8,6 +8,7 @@ services:
     environment:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       EXTRATOR_LIMITE_USD: ${EXTRATOR_LIMITE_USD:-5}
+      EXTRATOR_ARQUIVO_GASTOS: /app/data/gastos.json
       EXTRATOR_TOKEN_API: ${EXTRATOR_TOKEN_API:-}
     volumes: ["dados:/app/data"]
     healthcheck:
@@ -30,6 +31,11 @@ services:
       EXTRATOR_TOKEN_API: ${EXTRATOR_TOKEN_API:-}
     depends_on:
       api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8511/_stcore/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 

@@ -1,6 +1,7 @@
 """Extração com a API da Claude e uma versão simulada, com o mesmo contrato."""
 
 import secrets
+import time
 from typing import Protocol
 
 import anthropic
@@ -19,6 +20,7 @@ PRECOS = {
     "claude-opus-5-6": (4.00, 20.00),
 }
 MAX_IMAGENS = 5
+TENTATIVAS = 2
 TOKENS_FIXOS = 2_500  # instruções e esquema, com folga
 TOKENS_IMAGEM = 5_000  # teto folgado para uma imagem de 1568 px
 
@@ -39,6 +41,10 @@ disponível, prefira o que se lê nela."""
 
 class FalhaLLM(Exception):
     """O LLM não respondeu de forma utilizável; o documento segue para revisão."""
+
+
+class FalhaTemporaria(FalhaLLM):
+    """Erro da API sem cobrança, em que vale tentar de novo."""
 
 
 class ClienteLLM(Protocol):
@@ -66,18 +72,18 @@ def para_documento(r: RespostaLLM) -> Documento:
     """Interpreta a transcrição com os mesmos conversores das regras."""
     return Documento(
         tipo=r.tipo,
-        numero=(r.numero or "").strip()[:60] or None,
+        numero=(r.numero or "").strip() or None,
         data_emissao=ler_data(r.data_emissao),
-        emissor_nome=(r.emissor_nome or "").strip()[:200] or None,
+        emissor_nome=(r.emissor_nome or "").strip() or None,
         emissor_cnpj=ler_cnpj(r.emissor_cnpj),
         itens=[
             Item(
-                descricao=(i.descricao or "").strip()[:300] or None,
+                descricao=(i.descricao or "").strip() or None,
                 quantidade=ler_valor(i.quantidade),
                 valor_unitario=ler_valor(i.valor_unitario),
                 valor_total=ler_valor(i.valor_total),
             )
-            for i in r.itens[:500]
+            for i in r.itens
         ],
         valor_total=ler_valor(r.valor_total),
         forma_pagamento=r.forma_pagamento,
@@ -92,9 +98,9 @@ class ClienteClaude:
             raise FalhaLLM(f"Modelo sem preço cadastrado: {config.modelo}.")
         self.config = config
         self.orcamento = orcamento
-        # Uma nova tentativa no máximo; a reserva de custo cobre as duas.
+        # As novas tentativas são feitas aqui, e não no SDK, para cada uma ter sua reserva.
         self.cliente = cliente or anthropic.Anthropic(
-            api_key=config.anthropic_api_key.get_secret_value(), timeout=60, max_retries=1
+            api_key=config.anthropic_api_key.get_secret_value(), timeout=60, max_retries=0
         )
 
     def _conteudo(self, texto: str, imagens: list[str]) -> list[dict]:
@@ -112,7 +118,17 @@ class ClienteClaude:
     def extrair(self, arquivo: str, texto: str, imagens: list[str]) -> tuple[RespostaLLM, Uso]:
         if len(texto) > self.config.max_caracteres_llm:
             raise FalhaLLM("O texto é longo demais para ser enviado ao LLM.")
-        reserva = 2 * custo_maximo(self.config, texto, imagens)
+        for tentativa in range(TENTATIVAS):
+            try:
+                return self._chamar(texto, imagens)
+            except FalhaTemporaria:
+                if tentativa == TENTATIVAS - 1:
+                    raise
+                time.sleep(2)
+        raise AssertionError("inalcançável")
+
+    def _chamar(self, texto: str, imagens: list[str]) -> tuple[RespostaLLM, Uso]:
+        reserva = custo_maximo(self.config, texto, imagens)
         try:
             self.orcamento.reservar(reserva)
         except LimiteAtingido as erro:
@@ -134,7 +150,8 @@ class ClienteClaude:
         except anthropic.APIStatusError as erro:
             # A API respondeu com erro: não há cobrança, então a reserva é devolvida.
             self.orcamento.ajustar(reserva, 0)
-            raise FalhaLLM(f"A API recusou a chamada (HTTP {erro.status_code}).") from None
+            falha = FalhaTemporaria if erro.status_code in (429, 500, 503, 529) else FalhaLLM
+            raise falha(f"A API recusou a chamada (HTTP {erro.status_code}).") from None
         except anthropic.APIConnectionError:
             # Sem resposta não dá para saber se houve cobrança: a reserva permanece.
             raise FalhaLLM("Não foi possível falar com a API.") from None
@@ -149,7 +166,9 @@ class ClienteClaude:
             raise FalhaComUso(f"Resposta incompleta da API ({resposta.stop_reason}).", uso)
         corpo = next((b.text for b in resposta.content if b.type == "text"), "")
         try:
-            return RespostaLLM.model_validate_json(corpo), uso
+            resposta_llm = RespostaLLM.model_validate_json(corpo)
+            para_documento(resposta_llm)  # recusa também textos e números fora dos limites
+            return resposta_llm, uso
         except ValidationError:
             raise FalhaComUso("A resposta do LLM não seguiu o formato esperado.", uso) from None
 

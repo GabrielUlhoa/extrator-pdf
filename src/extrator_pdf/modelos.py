@@ -3,9 +3,12 @@
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+# Limites folgados para uma nota, que impedem números capazes de esgotar a memória ao exportar.
+Numero = Annotated[Decimal, Field(max_digits=15, decimal_places=4, allow_inf_nan=False)]
 
 
 class TipoDocumento(StrEnum):
@@ -34,9 +37,9 @@ class Item(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     descricao: str | None = Field(None, max_length=300)
-    quantidade: Decimal | None = Field(None, allow_inf_nan=False)
-    valor_unitario: Decimal | None = Field(None, allow_inf_nan=False)
-    valor_total: Decimal | None = Field(None, allow_inf_nan=False)
+    quantidade: Numero | None = None
+    valor_unitario: Numero | None = None
+    valor_total: Numero | None = None
 
 
 class Documento(BaseModel):
@@ -50,7 +53,7 @@ class Documento(BaseModel):
     emissor_nome: str | None = Field(None, max_length=200)
     emissor_cnpj: str | None = Field(None, max_length=20)
     itens: list[Item] = Field(default_factory=list, max_length=500)
-    valor_total: Decimal | None = Field(None, allow_inf_nan=False)
+    valor_total: Numero | None = None
     forma_pagamento: FormaPagamento | None = None
 
 

@@ -116,7 +116,40 @@ def test_resposta_inutilizavel_e_cobrada_e_vai_para_revisao(leitura_d, config, o
     assert orcamento.gasto == pytest.approx(r.uso.custo_usd)
 
 
-def test_erro_http_devolve_a_reserva_e_queda_de_rede_nao(config, orcamento):
+def test_nova_tentativa_so_em_erro_temporario(config, orcamento, monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    pedido = httpx2.Request("POST", "https://exemplo.invalid")
+    for codigo, chamadas in ((529, 2), (400, 1)):
+        erro = anthropic.APIStatusError(
+            "erro", response=httpx2.Response(codigo, request=pedido), body=None
+        )
+        api = ApiFalsa(erro=erro)
+        with pytest.raises(FalhaLLM):
+            ClienteClaude(config, orcamento, api).extrair("a", "t", [])
+        assert len(api.chamadas) == chamadas
+    assert orcamento.gasto == 0
+
+
+def test_registro_de_gastos_nunca_volta_a_zero(tmp_path, monkeypatch):
+    arquivo = tmp_path / "g.json"
+    orcamento = Orcamento(arquivo, 5)
+    orcamento.reservar(4.9)
+
+    def falhar(*_):
+        raise OSError("disco cheio")
+
+    with monkeypatch.context() as m:
+        m.setattr("extrator_pdf.orcamento.json.dump", falhar)
+        with pytest.raises(OSError):
+            orcamento.reservar(0.05)
+    assert orcamento.gasto == pytest.approx(4.9)
+    arquivo.write_text("")
+    with pytest.raises(LimiteAtingido, match="ilegível"):
+        orcamento.reservar(0.01)
+
+
+def test_erro_http_devolve_a_reserva_e_queda_de_rede_nao(config, orcamento, monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda _: None)
     pedido = httpx2.Request("POST", "https://exemplo.invalid")
     recusa = anthropic.APIStatusError(
         "erro", response=httpx2.Response(500, request=pedido), body=None
@@ -127,7 +160,7 @@ def test_erro_http_devolve_a_reserva_e_queda_de_rede_nao(config, orcamento):
     queda = anthropic.APIConnectionError(request=pedido)
     with pytest.raises(FalhaLLM):
         ClienteClaude(config, orcamento, ApiFalsa(erro=queda)).extrair("a", "t", [])
-    assert orcamento.gasto == pytest.approx(2 * custo_maximo(config, "t", []))
+    assert orcamento.gasto == pytest.approx(custo_maximo(config, "t", []))
 
 
 def test_limite_impede_a_chamada(config, tmp_path):

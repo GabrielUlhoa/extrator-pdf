@@ -34,6 +34,8 @@ class Config(BaseSettings):
     max_tokens_saida: int = Field(4000, ge=500, le=16000)
     max_caracteres_llm: int = 30_000
     enviar_imagem: bool = True
+    # Fica fora da pasta do projeto para que o teto valha para o usuário, e não por diretório.
+    arquivo_gastos: Path = Path.home() / ".local/state/extrator-pdf/gastos.json"
     limite_usd: float = Field(5.0, ge=0, le=5.0)
 
     # Serviços

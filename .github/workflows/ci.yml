@@ -29,7 +29,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose up -d --build --wait
-      - run: curl --fail --retry 10 --retry-delay 2 --retry-connrefused http://127.0.0.1:8511/_stcore/health
-      - run: curl --fail -F "arquivos=@sample_data/pdf/a_04_medio.pdf" http://127.0.0.1:8010/documentos
+      - run: curl --fail http://127.0.0.1:8511/_stcore/health
+      - name: OCR dentro do contêiner
+        run: |
+          curl --fail -F "arquivos=@sample_data/pdf/a_04_medio.pdf" http://127.0.0.1:8010/documentos > saida.json
+          jq -e '.[0].resultado | .origem == "ocr" and .documento.numero == "063914"' saida.json
       - if: always()
         run: docker compose logs && docker compose down -v

@@ -2,6 +2,7 @@
 
 import fcntl
 import json
+import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -25,15 +26,31 @@ class Orcamento:
     @contextmanager
     def _aberto(self) -> Iterator[dict]:
         self.arquivo.parent.mkdir(parents=True, exist_ok=True)
-        with self.arquivo.open("a+", encoding="utf-8") as f:
-            fcntl.flock(f, fcntl.LOCK_EX)
-            f.seek(0)
-            # Um arquivo ilegível gera erro em vez de recomeçar do zero e perder o controle.
-            dados = json.loads(f.read() or '{"gasto_usd": 0.0}')
+        with self.arquivo.with_suffix(".lock").open("w") as trava:
+            fcntl.flock(trava, fcntl.LOCK_EX)
+            dados = self._ler()
+            antes = dict(dados)
             yield dados
-            f.seek(0)
-            f.truncate()
+            if dados != antes:
+                self._gravar(dados)
+
+    def _ler(self) -> dict:
+        if not self.arquivo.exists():
+            return {"gasto_usd": 0.0}
+        # Um registro ilegível bloqueia novas chamadas em vez de recomeçar do zero.
+        try:
+            return {"gasto_usd": float(json.loads(self.arquivo.read_text())["gasto_usd"])}
+        except (ValueError, KeyError, TypeError):
+            raise LimiteAtingido(f"O registro de gastos {self.arquivo} está ilegível.") from None
+
+    def _gravar(self, dados: dict) -> None:
+        """Troca o arquivo de uma vez: uma queda no meio preserva o valor anterior."""
+        novo = self.arquivo.with_suffix(".novo")
+        with novo.open("w") as f:
             json.dump(dados, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(novo, self.arquivo)
 
     @property
     def gasto(self) -> float:

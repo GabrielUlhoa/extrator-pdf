@@ -16,7 +16,7 @@ from .isolamento import ErroLeitura, executar_isolado
 from .modelos import Leitura, Pagina, Palavra
 
 MAX_LADO_PX = 5000  # evita que uma página gigante vire uma imagem de vários gigabytes
-MAX_PALAVRAS = 20_000
+MAX_PALAVRAS = 6_000  # no documento inteiro; uma nota comum tem menos de 500
 
 
 def verificar_arquivo(caminho: Path, config: Config) -> None:
@@ -70,6 +70,12 @@ def _texto_utilizavel(palavras: list[Palavra], minimo: int) -> bool:
     # "(cid:12)" e o caractere de substituição indicam fonte sem mapa de texto.
     ruins = 6 * texto.count("(cid:") + texto.count("\ufffd")
     return legiveis >= minimo and ruins < 0.1 * len(texto)
+
+
+def _digitalizada(pagina: pdfplumber.page.Page) -> bool:
+    """Imagem de página inteira: o texto por cima é OCR de terceiros, sem confiança conhecida."""
+    area = float(pagina.width * pagina.height)
+    return any(i["width"] * i["height"] >= 0.7 * area for i in pagina.images)
 
 
 def _angulo(imagem: Image.Image) -> float:
@@ -192,7 +198,8 @@ def _ler(caminho: str, config: Config) -> Leitura:
         nativas = []  # o pdfium abriu; seguimos só com OCR
     for i in range(len(pdf)):
         try:
-            palavras = _palavras_nativas(nativas[i]) if i < len(nativas) else []
+            nativa = i < len(nativas) and not _digitalizada(nativas[i])
+            palavras = _palavras_nativas(nativas[i]) if nativa else []
         except MemoryError:
             raise
         except Exception:
@@ -226,7 +233,7 @@ def _ler(caminho: str, config: Config) -> Leitura:
             )
             if config.enviar_imagem:
                 imagens.append(_para_base64(imagem))
-        if len(pagina.palavras) > MAX_PALAVRAS:
+        if sum(len(p.palavras) for p in [*paginas, pagina]) > MAX_PALAVRAS:
             raise ErroLeitura("O PDF tem texto demais para uma nota ou comprovante.")
         paginas.append(pagina)
     return Leitura(paginas=paginas, imagens=imagens, segundos=time.perf_counter() - inicio)

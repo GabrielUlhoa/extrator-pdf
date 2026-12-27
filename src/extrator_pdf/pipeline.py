@@ -1,20 +1,36 @@
 """Fluxo completo: leitura, regras, LLM quando preciso, validação e decisão."""
 
+import logging
 import re
 import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from .config import Config
 from .isolamento import ErroLeitura
 from .leitura import ler_pdf
 from .llm import ClienteLLM, FalhaComUso, FalhaLLM, para_documento
-from .modelos import CAMPOS, Documento, Leitura, Modo, Motivo, Palavra, RespostaLLM, Resultado, Uso
-from .normalizacao import chave
-from .regras import PAGAMENTOS, extrair
-from .texto import montar_linhas, texto_simples
+from .modelos import (
+    CAMPOS,
+    Documento,
+    ItemLLM,
+    Leitura,
+    Modo,
+    Motivo,
+    Palavra,
+    RespostaLLM,
+    Resultado,
+    Uso,
+)
+from .normalizacao import RE_VALOR, chave, ler_valor
+from .regras import PAGAMENTOS, ROTULO_PAGAMENTO, TIPOS, extrair, papeis_do_trecho
+from .texto import Linha, montar_linhas, texto_simples
 from .validacao import NOMES, validar, validar_confianca
+
+registro = logging.getLogger(__name__)
 
 
 def _compacto(texto: str) -> str:
@@ -48,10 +64,37 @@ def _localizar(trecho: str | None, palavras: list[Palavra]) -> float | None:
     return None
 
 
+def _quantidade_impressa(item: ItemLLM, linhas: list[Linha]) -> bool:
+    """A quantidade precisa estar, como número isolado, junto ao valor total do item."""
+    alvo = ler_valor(item.quantidade)
+    for i, linha in enumerate(linhas):
+        if not item.valor_total or _localizar(item.valor_total, linha.palavras) is None:
+            continue
+        for perto in linhas[max(0, i - 1) : i + 1]:
+            sem_valores = RE_VALOR.sub(" ", perto.texto)
+            if item.descricao:
+                sem_valores = sem_valores.replace(item.descricao, " ")
+            for numero in re.findall(r"(?<![\w.,])\d+(?:[.,]\d+)?(?=[xX×]?(?:\s|$))", sem_valores):
+                if ler_valor(numero) == alvo:
+                    return True
+    return False
+
+
+def _pagamento_impresso(resposta: RespostaLLM, linhas: list[Linha]) -> bool:
+    """A forma de pagamento só vale perto do próprio rótulo, não em qualquer frase."""
+    padrao = dict(PAGAMENTOS)[resposta.forma_pagamento]
+    return any(
+        re.search(ROTULO_PAGAMENTO, linha.busca)
+        and any(re.search(padrao, perto.busca) for perto in linhas[i : i + 3])
+        for i, linha in enumerate(linhas)
+    )
+
+
 def _conferir_origem(
-    resposta: RespostaLLM, campos: list[str], palavras: list[Palavra]
+    resposta: RespostaLLM, campos: list[str], linhas: list[Linha]
 ) -> tuple[dict[str, float], list[Motivo]]:
-    """Todo valor do LLM precisa existir no texto lido; senão, uma pessoa confere."""
+    """Todo valor do LLM precisa estar impresso no lugar certo; senão, uma pessoa confere."""
+    palavras = [p for linha in linhas for p in linha.palavras]
     trechos = {
         "numero": [resposta.numero],
         "data_emissao": [resposta.data_emissao],
@@ -63,23 +106,26 @@ def _conferir_origem(
         ],
     }
     confianca, motivos = {}, []
-    texto = chave(" ".join(p.texto for p in palavras))
+
+    def duvida(codigo: str, campo: str, texto: str) -> None:
+        motivos.append(Motivo(codigo=codigo, campo=campo, mensagem=f"{NOMES[campo]}: {texto}"))
+
     for campo in campos:
         if campo == "forma_pagamento":
-            padrao = dict(PAGAMENTOS)[resposta.forma_pagamento]
-            achados = [100.0] if re.search(padrao, texto) else [None]
-        elif campo in trechos:
-            achados = [_localizar(t, palavras) for t in trechos[campo]]
+            achados = [100.0 if _pagamento_impresso(resposta, linhas) else None]
+        elif campo == "tipo":
+            impresso = any(re.search(dict(TIPOS)[resposta.tipo], li.busca) for li in linhas)
+            achados = [100.0 if impresso else None]
         else:
-            continue
+            achados = [_localizar(t, palavras) for t in trechos[campo]]
+        if campo == "itens" and not all(_quantidade_impressa(i, linhas) for i in resposta.itens):
+            achados.append(None)
+        if campo in ("emissor_nome", "emissor_cnpj") and papeis_do_trecho(
+            linhas, trechos[campo][0]
+        ) == {"cliente"}:
+            duvida("dado_do_cliente", campo, "o valor do LLM parece ser do cliente.")
         if None in achados:
-            motivos.append(
-                Motivo(
-                    codigo="nao_localizado",
-                    campo=campo,
-                    mensagem=f"{NOMES[campo]}: o valor do LLM não aparece no texto lido.",
-                )
-            )
+            duvida("nao_localizado", campo, "o valor do LLM não foi confirmado no texto lido.")
         else:
             confianca[campo] = min(achados)
     return confianca, motivos
@@ -95,12 +141,21 @@ def analisar(
     """Transforma uma leitura em resultado. Não acessa o arquivo original."""
     inicio = time.perf_counter()
     linhas = montar_linhas(leitura)
-    palavras = [p for linha in linhas for p in linha.palavras]
     documento, confianca, fontes = Documento(), {}, {}
+    avisos: list[Motivo] = []
     if modo is not Modo.LLM:
-        extracao = extrair(linhas)
-        documento, confianca = extracao.documento, extracao.confianca
-        fontes = {c: "regras" for c in CAMPOS if getattr(documento, c)}
+        try:
+            extracao = extrair(linhas)
+        except ValidationError:
+            texto = "O documento tem textos ou números fora dos limites aceitos."
+            avisos = [Motivo(codigo="fora_dos_limites", mensagem=texto)]
+        else:
+            documento, confianca = extracao.documento, extracao.confianca
+            fontes = {c: "regras" for c in CAMPOS if getattr(documento, c)}
+            avisos = [
+                Motivo(codigo="ambiguo", campo=c, mensagem=f"{NOMES[c]}: {texto}")
+                for c, texto in extracao.avisos
+            ]
 
     extras: list[Motivo] = []
     uso = Uso()
@@ -115,14 +170,15 @@ def analisar(
             trocados = [c for c in CAMPOS if c in pendentes and getattr(do_llm, c)]
             documento = documento.model_copy(update={c: getattr(do_llm, c) for c in trocados})
             fontes |= dict.fromkeys(trocados, "llm")
-            novas, extras = _conferir_origem(resposta, trocados, palavras)
+            novas, extras = _conferir_origem(resposta, trocados, linhas)
             confianca = {c: v for c, v in confianca.items() if c not in trocados} | novas
         except FalhaLLM as erro:
             if isinstance(erro, FalhaComUso):
                 uso = erro.uso
             extras = [Motivo(codigo="llm_indisponivel", mensagem=str(erro))]
 
-    motivos = validar(documento) + extras + validar_confianca(confianca, config.confianca_minima)
+    motivos = validar(documento) + avisos + extras
+    motivos += validar_confianca(confianca, config.confianca_minima)
     return Resultado(
         arquivo=arquivo,
         modo=modo,
@@ -150,7 +206,13 @@ def processar(
     except ErroLeitura as erro:
         motivo = Motivo(codigo="arquivo_invalido", mensagem=str(erro))
         return Resultado(arquivo=nome, modo=modo, situacao="erro", motivos=[motivo])
-    return analisar(nome, leitura, modo, config, cliente)
+    try:
+        return analisar(nome, leitura, modo, config, cliente)
+    except Exception:
+        # Um documento inesperado não pode interromper o restante do lote.
+        registro.exception("Falha ao analisar um documento")
+        motivo = Motivo(codigo="falha_interna", mensagem="Falha inesperada ao analisar o texto.")
+        return Resultado(arquivo=nome, modo=modo, situacao="erro", motivos=[motivo])
 
 
 def processar_lote(

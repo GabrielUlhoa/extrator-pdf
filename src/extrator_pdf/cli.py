@@ -46,9 +46,7 @@ def _processar(args, config: Config) -> int:
     if modo is not Modo.REGRAS:
         if not config.tem_chave:
             raise SystemExit("Defina ANTHROPIC_API_KEY ou use --modo regras.")
-        cliente = ClienteClaude(
-            config, Orcamento(config.dir_dados / "gastos.json", config.limite_usd)
-        )
+        cliente = ClienteClaude(config, Orcamento(config.arquivo_gastos, config.limite_usd))
 
     def mostrar(r):
         motivos = "; ".join(dict.fromkeys(m.mensagem for m in r.motivos))

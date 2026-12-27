@@ -14,7 +14,8 @@ AMOSTRAS = Path(__file__).parent.parent / "sample_data"
 @pytest.fixture
 def config(tmp_path, monkeypatch) -> Config:
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    return Config(_env_file=None, dir_dados=tmp_path / "dados", trabalhadores=2)
+    return Config(_env_file=None, dir_dados=tmp_path / "dados", trabalhadores=2,
+                  arquivo_gastos=tmp_path / "gastos.json")  # fmt: skip
 
 
 @pytest.fixture

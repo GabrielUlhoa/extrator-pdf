@@ -41,7 +41,7 @@ def api(metodo: str, caminho: str, **opcoes) -> httpx.Response:
         cabecalhos["Authorization"] = f"Bearer {config.token_api.get_secret_value()}"
     try:
         resposta = httpx.request(
-            metodo, config.url_api + caminho, headers=cabecalhos, timeout=600, **opcoes
+            metodo, config.url_api + caminho, headers=cabecalhos, timeout=1800, **opcoes
         )
     except httpx.HTTPError:
         st.error("A API não respondeu. Inicie com `extrator api` e recarregue a página.")
@@ -64,7 +64,10 @@ def imagem(id_: str, numero: int) -> bytes:
 def formatar(valor) -> str:
     if valor in (None, ""):
         return ""
-    return f"{Decimal(str(valor)):,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    numero = Decimal(str(valor))
+    # Mostra ao menos duas casas, sem esconder as demais: salvar não pode arredondar.
+    casas = max(2, -numero.normalize().as_tuple().exponent)
+    return f"{numero:,.{casas}f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
 def numero_ou_erro(texto, rotulo: str, erros: list[str]) -> str | None:

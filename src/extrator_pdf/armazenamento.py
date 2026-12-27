@@ -35,6 +35,7 @@ class Registro(BaseModel):
 
 class Armazenamento:
     def __init__(self, pasta: Path):
+        self.pasta = pasta
         self.pdfs = pasta / "pdfs"
         self.pdfs.mkdir(parents=True, exist_ok=True)
         self.banco = pasta / "revisao.sqlite3"
@@ -128,4 +129,8 @@ class Armazenamento:
         for pdf in self.pdfs.glob("*.pdf"):
             if pdf.stat().st_mtime < limite and self.obter(pdf.stem) is None:
                 pdf.unlink(missing_ok=True)
+        # Envios interrompidos por uma queda do servidor.
+        for sobra in self.pasta.glob("envio-*"):
+            if sobra.stat().st_mtime < time.time() - 3600:
+                shutil.rmtree(sobra, ignore_errors=True)
         return len(vencidos)

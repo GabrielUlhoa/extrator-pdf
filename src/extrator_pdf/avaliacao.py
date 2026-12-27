@@ -134,7 +134,7 @@ def avaliar(dados: Path, config: Config, real: bool = False, avisar=print) -> di
 
     cliente: ClienteLLM
     if real:
-        orcamento = Orcamento(config.dir_dados / "gastos.json", config.limite_usd)
+        orcamento = Orcamento(config.arquivo_gastos, config.limite_usd)
         disponivel = orcamento.limite - orcamento.gasto
         if sum(estimativa.values()) > disponivel:
             raise ValueError(f"A estimativa passa do saldo de US$ {disponivel:.4f}.")
