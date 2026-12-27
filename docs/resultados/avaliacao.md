@@ -21,16 +21,17 @@ Gerado em 2026-12-27 por `extrator avaliar`. Python 3.12.3, 3 leituras por vez. 
 | Erros silenciosos (aprovados, mas errados) | 0 | 0 |
 | Chamadas ao LLM | 0 | 14 |
 | Chamadas ao LLM com falha | 0 | 0 |
-| Tempo por documento (mediana) | 1.37 s | 1.37 s |
+| Tempo por documento (mediana) | 2.69 s | 2.70 s |
+| Tempo de CPU por documento | 0.63 s | 0.63 s |
 
 Só regras, por qualidade do arquivo (desenvolvimento):
 
-| Versão | Documentos | Corretos | Aprovados sem revisão | Erros silenciosos | Tempo mediano |
+| Versão | Documentos | Corretos | Aprovados sem revisão | Erros silenciosos | CPU (mediana) |
 |---|---:|---:|---:|---:|---:|
-| digital | 36 | 36 | 36 | 0 | 0.10 s |
-| digitalização leve | 12 | 11 | 6 | 0 | 6.85 s |
-| digitalização média | 12 | 11 | 6 | 0 | 6.01 s |
-| digitalização pesada | 12 | 0 | 0 | 0 | 8.38 s |
+| digital | 36 | 36 | 36 | 0 | 0.06 s |
+| digitalização leve | 12 | 11 | 6 | 0 | 3.32 s |
+| digitalização média | 12 | 11 | 6 | 0 | 3.31 s |
+| digitalização pesada | 12 | 0 | 0 | 0 | 3.55 s |
 
 ## Conjunto de teste (layout D, reservado): 24 documentos
 
@@ -42,23 +43,24 @@ Só regras, por qualidade do arquivo (desenvolvimento):
 | Nome do emissor | 83% | 83% |
 | CNPJ do emissor | 96% | 100% |
 | Itens | 0% | 100% |
-| Valor total | 100% | 100% |
+| Valor total | 88% | 100% |
 | Forma de pagamento | 83% | 100% |
 | **Totalmente corretos** | **0 de 24** | **20 de 24** |
-| Aprovados sem revisão | 0 de 24 | 17 de 24 |
+| Aprovados sem revisão | 0 de 24 | 13 de 24 |
 | Erros silenciosos (aprovados, mas errados) | 0 | 0 |
 | Chamadas ao LLM | 0 | 24 |
 | Chamadas ao LLM com falha | 0 | 0 |
-| Tempo por documento (mediana) | 1.26 s | 1.27 s |
+| Tempo por documento (mediana) | 6.56 s | 6.60 s |
+| Tempo de CPU por documento | 1.08 s | 1.08 s |
 
 Só regras, por qualidade do arquivo (teste):
 
-| Versão | Documentos | Corretos | Aprovados sem revisão | Erros silenciosos | Tempo mediano |
+| Versão | Documentos | Corretos | Aprovados sem revisão | Erros silenciosos | CPU (mediana) |
 |---|---:|---:|---:|---:|---:|
-| digital | 12 | 0 | 0 | 0 | 0.08 s |
-| digitalização leve | 4 | 0 | 0 | 0 | 4.75 s |
-| digitalização média | 4 | 0 | 0 | 0 | 4.04 s |
-| digitalização pesada | 4 | 0 | 0 | 0 | 4.80 s |
+| digital | 12 | 0 | 0 | 0 | 0.06 s |
+| digitalização leve | 4 | 0 | 0 | 0 | 2.20 s |
+| digitalização média | 4 | 0 | 0 | 0 | 2.22 s |
+| digitalização pesada | 4 | 0 | 0 | 0 | 2.25 s |
 
 ## Custo estimado
 

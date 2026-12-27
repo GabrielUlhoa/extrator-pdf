@@ -27,8 +27,9 @@
         "chamadas_llm": 0,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 1.372552997999719,
-        "segundos_total": 252.4535224600022
+        "segundos_mediana": 2.6904448594987116,
+        "segundos_cpu_mediana": 0.631876375,
+        "segundos_total": 579.8776493159949
       },
       "desenvolvimento/digital": {
         "documentos": 36,
@@ -48,8 +49,9 @@
         "chamadas_llm": 0,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 0.10289097099985156,
-        "segundos_total": 4.58143569799995
+        "segundos_mediana": 0.2774194845005695,
+        "segundos_cpu_mediana": 0.05549125999999993,
+        "segundos_total": 9.953643948003446
       },
       "desenvolvimento/digitalizado": {
         "documentos": 36,
@@ -69,8 +71,9 @@
         "chamadas_llm": 0,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 6.854978035500153,
-        "segundos_total": 247.87208676200225
+        "segundos_mediana": 16.455359106000287,
+        "segundos_cpu_mediana": 3.3321963849999996,
+        "segundos_total": 569.9240053679914
       },
       "desenvolvimento/leve": {
         "documentos": 12,
@@ -90,8 +93,9 @@
         "chamadas_llm": 0,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 6.854978035500153,
-        "segundos_total": 82.55810686899986
+        "segundos_mediana": 16.09387967999919,
+        "segundos_cpu_mediana": 3.323171365,
+        "segundos_total": 183.80476413399447
       },
       "desenvolvimento/medio": {
         "documentos": 12,
@@ -111,8 +115,9 @@
         "chamadas_llm": 0,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 6.008262543000001,
-        "segundos_total": 72.72779695200188
+        "segundos_mediana": 15.463015542999528,
+        "segundos_cpu_mediana": 3.3070774050000002,
+        "segundos_total": 176.04259446499782
       },
       "desenvolvimento/pesado": {
         "documentos": 12,
@@ -132,8 +137,9 @@
         "chamadas_llm": 0,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 8.381568783000148,
-        "segundos_total": 92.58618294100052
+        "segundos_mediana": 16.657158901000003,
+        "segundos_cpu_mediana": 3.5513959250000005,
+        "segundos_total": 210.07664676899913
       },
       "teste": {
         "documentos": 24,
@@ -144,7 +150,7 @@
           "emissor_nome": 0.8333333333333334,
           "emissor_cnpj": 0.9583333333333334,
           "itens": 0.0,
-          "valor_total": 1.0,
+          "valor_total": 0.875,
           "forma_pagamento": 0.8333333333333334
         },
         "documentos_corretos": 0,
@@ -153,8 +159,9 @@
         "chamadas_llm": 0,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 1.262377397999444,
-        "segundos_total": 58.67331210600514
+        "segundos_mediana": 6.556237961500301,
+        "segundos_cpu_mediana": 1.0750239699999997,
+        "segundos_total": 182.6784234670049
       },
       "teste/digital": {
         "documentos": 12,
@@ -174,8 +181,9 @@
         "chamadas_llm": 0,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 0.07983444100045745,
-        "segundos_total": 1.330550003002827
+        "segundos_mediana": 0.4347575310002867,
+        "segundos_cpu_mediana": 0.0624774050000001,
+        "segundos_total": 5.056468890999895
       },
       "teste/digitalizado": {
         "documentos": 12,
@@ -186,7 +194,7 @@
           "emissor_nome": 0.6666666666666666,
           "emissor_cnpj": 0.9166666666666666,
           "itens": 0.0,
-          "valor_total": 1.0,
+          "valor_total": 0.75,
           "forma_pagamento": 0.6666666666666666
         },
         "documentos_corretos": 0,
@@ -195,8 +203,9 @@
         "chamadas_llm": 0,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 4.47428226799957,
-        "segundos_total": 57.342762103002315
+        "segundos_mediana": 13.793900671500523,
+        "segundos_cpu_mediana": 2.227711665,
+        "segundos_total": 177.621954576005
       },
       "teste/leve": {
         "documentos": 4,
@@ -216,8 +225,9 @@
         "chamadas_llm": 0,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 4.748029298500114,
-        "segundos_total": 19.13516571799937
+        "segundos_mediana": 14.886213039500035,
+        "segundos_cpu_mediana": 2.19976944,
+        "segundos_total": 60.52157276500111
       },
       "teste/medio": {
         "documentos": 4,
@@ -237,8 +247,9 @@
         "chamadas_llm": 0,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 4.038154602999839,
-        "segundos_total": 19.66815183700055
+        "segundos_mediana": 13.793900671500523,
+        "segundos_cpu_mediana": 2.2202715599999996,
+        "segundos_total": 55.3407246200004
       },
       "teste/pesado": {
         "documentos": 4,
@@ -249,7 +260,7 @@
           "emissor_nome": 0.25,
           "emissor_cnpj": 1.0,
           "itens": 0.0,
-          "valor_total": 1.0,
+          "valor_total": 0.25,
           "forma_pagamento": 0.0
         },
         "documentos_corretos": 0,
@@ -258,8 +269,9 @@
         "chamadas_llm": 0,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 4.800725277500078,
-        "segundos_total": 18.539444548002393
+        "segundos_mediana": 13.956571186001383,
+        "segundos_cpu_mediana": 2.2545770899999997,
+        "segundos_total": 61.7596571910035
       }
     },
     "combinado": {
@@ -281,8 +293,9 @@
         "chamadas_llm": 14,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 1.3740808649999963,
-        "segundos_total": 252.54287201900388
+        "segundos_mediana": 2.702351932498459,
+        "segundos_cpu_mediana": 0.6319392149999998,
+        "segundos_total": 580.7799523189915
       },
       "desenvolvimento/digital": {
         "documentos": 36,
@@ -302,8 +315,9 @@
         "chamadas_llm": 0,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 0.10301791949996186,
-        "segundos_total": 4.599790574002327
+        "segundos_mediana": 0.27127663400005986,
+        "segundos_cpu_mediana": 0.05570536500000012,
+        "segundos_total": 10.249177120003878
       },
       "desenvolvimento/digitalizado": {
         "documentos": 36,
@@ -323,8 +337,9 @@
         "chamadas_llm": 14,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 6.855040367000129,
-        "segundos_total": 247.94308144500155
+        "segundos_mediana": 16.492184582000846,
+        "segundos_cpu_mediana": 3.332619155,
+        "segundos_total": 570.5307751989876
       },
       "desenvolvimento/leve": {
         "documentos": 12,
@@ -344,8 +359,9 @@
         "chamadas_llm": 1,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 6.855040367000129,
-        "segundos_total": 82.56270392299757
+        "segundos_mediana": 16.09412430249995,
+        "segundos_cpu_mediana": 3.3235775999999997,
+        "segundos_total": 183.91730073699728
       },
       "desenvolvimento/medio": {
         "documentos": 12,
@@ -365,8 +381,9 @@
         "chamadas_llm": 1,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 6.009195953000926,
-        "segundos_total": 72.73610936000296
+        "segundos_mediana": 15.470165126500433,
+        "segundos_cpu_mediana": 3.306816775,
+        "segundos_total": 176.13160380099725
       },
       "desenvolvimento/pesado": {
         "documentos": 12,
@@ -386,8 +403,9 @@
         "chamadas_llm": 12,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 8.38405575600018,
-        "segundos_total": 92.64426816200103
+        "segundos_mediana": 16.697430725500453,
+        "segundos_cpu_mediana": 3.5570184449999998,
+        "segundos_total": 210.48187066099308
       },
       "teste": {
         "documentos": 24,
@@ -402,13 +420,14 @@
           "forma_pagamento": 1.0
         },
         "documentos_corretos": 20,
-        "aprovados_sem_revisao": 17,
+        "aprovados_sem_revisao": 13,
         "erros_silenciosos": 0,
         "chamadas_llm": 24,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 1.2663272014997347,
-        "segundos_total": 58.7692981520031
+        "segundos_mediana": 6.6047253120004825,
+        "segundos_cpu_mediana": 1.0806024949999997,
+        "segundos_total": 183.76846548800495
       },
       "teste/digital": {
         "documentos": 12,
@@ -428,8 +447,9 @@
         "chamadas_llm": 12,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 0.08489574250006626,
-        "segundos_total": 1.3840657570008261
+        "segundos_mediana": 0.48198504200081516,
+        "segundos_cpu_mediana": 0.06733568000000001,
+        "segundos_total": 5.592593817997113
       },
       "teste/digitalizado": {
         "documentos": 12,
@@ -444,13 +464,14 @@
           "forma_pagamento": 1.0
         },
         "documentos_corretos": 8,
-        "aprovados_sem_revisao": 5,
+        "aprovados_sem_revisao": 1,
         "erros_silenciosos": 0,
         "chamadas_llm": 12,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 4.476646099500158,
-        "segundos_total": 57.38523239500228
+        "segundos_mediana": 13.857856648999586,
+        "segundos_cpu_mediana": 2.23259778,
+        "segundos_total": 178.17587167000784
       },
       "teste/leve": {
         "documentos": 4,
@@ -465,13 +486,14 @@
           "forma_pagamento": 1.0
         },
         "documentos_corretos": 4,
-        "aprovados_sem_revisao": 2,
+        "aprovados_sem_revisao": 0,
         "erros_silenciosos": 0,
         "chamadas_llm": 4,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 4.752143308500308,
-        "segundos_total": 19.14781810600016
+        "segundos_mediana": 14.911986640000578,
+        "segundos_cpu_mediana": 2.204532305,
+        "segundos_total": 60.70074337800361
       },
       "teste/medio": {
         "documentos": 4,
@@ -486,13 +508,14 @@
           "forma_pagamento": 1.0
         },
         "documentos_corretos": 3,
-        "aprovados_sem_revisao": 3,
+        "aprovados_sem_revisao": 1,
         "erros_silenciosos": 0,
         "chamadas_llm": 4,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 4.042161243500232,
-        "segundos_total": 19.68132077500013
+        "segundos_mediana": 13.857856648999586,
+        "segundos_cpu_mediana": 2.22604212,
+        "segundos_total": 55.50145007200081
       },
       "teste/pesado": {
         "documentos": 4,
@@ -512,8 +535,9 @@
         "chamadas_llm": 4,
         "falhas_llm": 0,
         "custo_usd": 0,
-        "segundos_mediana": 4.804244257000391,
-        "segundos_total": 18.556093514001986
+        "segundos_mediana": 14.017812526500165,
+        "segundos_cpu_mediana": 2.262030205,
+        "segundos_total": 61.97367822000342
       }
     }
   }
