@@ -36,13 +36,16 @@ def _filho(canal, funcao, args, memoria_mb: int, tmp: str) -> None:
     limite = memoria_mb * 1024 * 1024
     resource.setrlimit(resource.RLIMIT_AS, (limite, limite))
     try:
-        canal.send((True, funcao(*args)))
+        resposta = (True, funcao(*args))
     except ErroLeitura as erro:
-        canal.send((False, str(erro)))
+        resposta = (False, str(erro))
     except MemoryError:
-        canal.send((False, "O arquivo exige memória demais para ser processado."))
+        resposta = (False, "O arquivo exige memória demais para ser processado.")
     except Exception as erro:
-        canal.send((False, f"Falha inesperada na leitura ({type(erro).__name__})."))
+        resposta = (False, f"Falha inesperada na leitura ({type(erro).__name__}).")
+    # O pai pode ter desistido por tempo; não há mais a quem responder.
+    with contextlib.suppress(BrokenPipeError):
+        canal.send(resposta)
 
 
 def executar_isolado(funcao: Callable, *args: Any, tempo_s: float, memoria_mb: int) -> Any:

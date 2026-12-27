@@ -139,7 +139,7 @@ def analisar(
     cliente: ClienteLLM | None = None,
 ) -> Resultado:
     """Transforma uma leitura em resultado. Não acessa o arquivo original."""
-    inicio = time.perf_counter()
+    inicio, inicio_cpu = time.perf_counter(), time.thread_time()
     linhas = montar_linhas(leitura)
     documento, confianca, fontes = Documento(), {}, {}
     avisos: list[Motivo] = []
@@ -190,6 +190,7 @@ def analisar(
         uso=uso,
         paginas=len(leitura.paginas),
         segundos=leitura.segundos + time.perf_counter() - inicio,
+        segundos_cpu=leitura.segundos_cpu + time.thread_time() - inicio_cpu,
     )
 
 

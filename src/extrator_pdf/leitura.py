@@ -2,6 +2,7 @@
 
 import base64
 import io
+import resource
 import time
 from pathlib import Path
 
@@ -183,8 +184,14 @@ def _para_base64(imagem: Image.Image) -> str:
     return base64.b64encode(saida.getvalue()).decode("ascii")
 
 
+def _cpu() -> float:
+    """Tempo de processador deste processo e dos filhos encerrados, como o Tesseract."""
+    usos = [resource.getrusage(q) for q in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)]
+    return sum(u.ru_utime + u.ru_stime for u in usos)
+
+
 def _ler(caminho: str, config: Config) -> Leitura:
-    inicio = time.perf_counter()
+    inicio, inicio_cpu = time.perf_counter(), _cpu()
     paginas, imagens = [], []
     pdf = _abrir(Path(caminho))
     if len(pdf) == 0:
@@ -236,7 +243,12 @@ def _ler(caminho: str, config: Config) -> Leitura:
         if sum(len(p.palavras) for p in [*paginas, pagina]) > MAX_PALAVRAS:
             raise ErroLeitura("O PDF tem texto demais para uma nota ou comprovante.")
         paginas.append(pagina)
-    return Leitura(paginas=paginas, imagens=imagens, segundos=time.perf_counter() - inicio)
+    return Leitura(
+        paginas=paginas,
+        imagens=imagens,
+        segundos=time.perf_counter() - inicio,
+        segundos_cpu=_cpu() - inicio_cpu,
+    )
 
 
 def _imagem_pagina(caminho: str, numero: int, dpi: int) -> bytes:

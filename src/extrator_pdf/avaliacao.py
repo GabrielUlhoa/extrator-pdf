@@ -90,6 +90,7 @@ def _resumir(pares: list[tuple[dict, Resultado]]) -> dict:
         "falhas_llm": sum(any(m.codigo == "llm_indisponivel" for m in r.motivos) for _, r in pares),
         "custo_usd": sum(r.uso.custo_usd for _, r in pares),
         "segundos_mediana": statistics.median(tempos),
+        "segundos_cpu_mediana": statistics.median(r.segundos_cpu for _, r in pares),
         "segundos_total": sum(tempos),
     }
 
@@ -222,6 +223,7 @@ def relatorio(r: dict) -> str:
             linha("Chamadas ao LLM", lambda m: str(m["chamadas_llm"])),
             linha("Chamadas ao LLM com falha", lambda m: str(m["falhas_llm"])),
             linha("Tempo por documento (mediana)", lambda m: f"{m['segundos_mediana']:.2f} s"),
+            linha("Tempo de CPU por documento", lambda m: f"{m['segundos_cpu_mediana']:.2f} s"),
         ]
         if not simulado:
             linhas.append(linha("Custo", lambda m: f"US$ {m['custo_usd']:.4f}"))
@@ -230,7 +232,7 @@ def relatorio(r: dict) -> str:
             f"Só regras, por qualidade do arquivo ({conjunto}):",
             "",
             "| Versão | Documentos | Corretos | Aprovados sem revisão | Erros silenciosos "
-            "| Tempo mediano |",
+            "| CPU (mediana) |",
             "|---|---:|---:|---:|---:|---:|",
         ]
         for versao in ("digital", "leve", "medio", "pesado"):
@@ -241,7 +243,7 @@ def relatorio(r: dict) -> str:
                     f"| {rotulo.replace('medio', 'média').replace('pesado', 'pesada')} "
                     f"| {m['documentos']} | {m['documentos_corretos']} "
                     f"| {m['aprovados_sem_revisao']} | {m['erros_silenciosos']} "
-                    f"| {m['segundos_mediana']:.2f} s |"
+                    f"| {m['segundos_cpu_mediana']:.2f} s |"
                 )
         linhas.append("")
     custo = r["custo_estimado_usd"]

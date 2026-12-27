@@ -95,6 +95,7 @@ class Leitura(BaseModel):
     # JPEG em base64 das páginas com OCR, usado só se o LLM for acionado.
     imagens: list[str] = Field(default_factory=list)
     segundos: float = 0
+    segundos_cpu: float = 0
 
     @property
     def origem(self) -> str:
@@ -121,6 +122,7 @@ class Resultado(BaseModel):
     uso: Uso = Field(default_factory=Uso)
     paginas: int = 0
     segundos: float = 0
+    segundos_cpu: float = 0
 
 
 class ItemLLM(BaseModel):
