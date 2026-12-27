@@ -116,6 +116,7 @@ def _tela(args, config: Config) -> int:
         sys.executable, "-m", "streamlit", "run", str(tela),
         "--server.address", args.host, "--server.port", str(args.porta or config.porta_tela),
         "--server.headless", "true", "--browser.gatherUsageStats", "false",
+        "--client.toolbarMode", "minimal", "--theme.primaryColor", "#1f5fa8",
         "--server.maxUploadSize", str(max(1, int(config.max_mb))),
     ])  # fmt: skip
 

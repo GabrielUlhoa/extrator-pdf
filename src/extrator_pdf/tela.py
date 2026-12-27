@@ -167,7 +167,10 @@ def formulario(registro: dict) -> None:
             columns=["Descrição", "Qtd.", "Unitário", "Total"],
             dtype="string",
         )
-        largura = {"Descrição": st.column_config.TextColumn(width="medium")}
+        largura = {"Descrição": st.column_config.TextColumn(width=210)} | {
+            c: st.column_config.TextColumn(width=w)
+            for c, w in (("Qtd.", 50), ("Unitário", 80), ("Total", 90))
+        }
         tabela = st.data_editor(
             tabela,
             num_rows="dynamic",
@@ -230,6 +233,7 @@ def formulario(registro: dict) -> None:
 
 def main() -> None:
     st.set_page_config("Revisão de documentos", ":material/fact_check:", layout="wide")
+    st.html("<style>.stMainBlockContainer{padding-top:2.5rem;padding-inline:2.5rem}</style>")
     st.title("Revisão de documentos")
     if aviso := st.session_state.pop("aviso", None):
         st.toast(aviso, icon=":material/check_circle:")
@@ -264,7 +268,7 @@ def main() -> None:
     if situacao == "erro":
         st.error(motivos)
     else:
-        esquerda, direita = st.columns([1, 1], gap="large")
+        esquerda, direita = st.columns([10, 11], gap="medium")
         with esquerda:
             pagina = 1
             if registro["paginas"] > 1:

@@ -98,11 +98,9 @@ def _recortes(pares: list[tuple[dict, Resultado]]) -> dict:
     grupos: dict[str, list] = {}
     for ficha, resultado in pares:
         versao = "digital" if ficha["versao"] == "digital" else "digitalizado"
-        for nome in (
-            ficha["conjunto"],
-            f"{ficha['conjunto']}/{versao}",
-            f"{ficha['conjunto']}/{ficha['versao']}",
-        ):
+        conjunto = ficha["conjunto"]
+        # Conjunto (set): nos digitais, a versão e o tipo de origem têm o mesmo nome.
+        for nome in {conjunto, f"{conjunto}/{versao}", f"{conjunto}/{ficha['versao']}"}:
             grupos.setdefault(nome, []).append((ficha, resultado))
     return {nome: _resumir(grupo) for nome, grupo in sorted(grupos.items())}
 
@@ -157,7 +155,7 @@ def avaliar(dados: Path, config: Config, real: bool = False, avisar=print) -> di
         "data": datetime.now(UTC).date().isoformat(),
         "llm": "real" if real else "simulado",
         "modelo": config.modelo,
-        "ambiente": f"Python {platform.python_version()}, {config.trabalhadores} leituras em paralelo",
+        "ambiente": f"Python {platform.python_version()}, {config.trabalhadores} leituras por vez",
         "custo_estimado_usd": {m.value: v for m, v in estimativa.items()},
         "modos": {
             modo.value: _recortes(list(zip(fichas, resultados, strict=True)))
@@ -231,8 +229,9 @@ def relatorio(r: dict) -> str:
             "",
             f"Só regras, por qualidade do arquivo ({conjunto}):",
             "",
-            "| Versão | Documentos | Corretos | Aprovados sem revisão | Erros silenciosos |",
-            "|---|---:|---:|---:|---:|",
+            "| Versão | Documentos | Corretos | Aprovados sem revisão | Erros silenciosos "
+            "| Tempo mediano |",
+            "|---|---:|---:|---:|---:|---:|",
         ]
         for versao in ("digital", "leve", "medio", "pesado"):
             m = r["modos"]["regras"].get(f"{conjunto}/{versao}")
@@ -241,7 +240,8 @@ def relatorio(r: dict) -> str:
                 linhas.append(
                     f"| {rotulo.replace('medio', 'média').replace('pesado', 'pesada')} "
                     f"| {m['documentos']} | {m['documentos_corretos']} "
-                    f"| {m['aprovados_sem_revisao']} | {m['erros_silenciosos']} |"
+                    f"| {m['aprovados_sem_revisao']} | {m['erros_silenciosos']} "
+                    f"| {m['segundos_mediana']:.2f} s |"
                 )
         linhas.append("")
     custo = r["custo_estimado_usd"]
