@@ -65,7 +65,7 @@ def layout_d(d: DadosDocumento, caminho: Path) -> None:
     c.drawString(x_desc, y, "DISCRIMINAÇÃO")
     c.drawRightString(x_un, y, "PREÇO UN.")
     c.drawRightString(x_imp, y, "IMPORTE")
-    for i, item in enumerate(g.itens, 1):
+    for _i, item in enumerate(g.itens, 1):
         y -= 17
         c.setFont("Courier-Bold", 9)
         c.drawString(x_qtd, y, f"{item.quantidade}x")

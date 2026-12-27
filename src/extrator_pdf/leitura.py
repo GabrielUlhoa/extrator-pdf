@@ -133,7 +133,9 @@ def _preparar(imagem: Image.Image, dpi: int) -> Image.Image:
 
 def _tesseract(imagem: Image.Image, dpi: int) -> list[Palavra]:
     d = pytesseract.image_to_data(
-        imagem, lang="por", config=f"--oem 1 --psm 6 --dpi {dpi}",
+        imagem,
+        lang="por",
+        config=f"--oem 1 --psm 6 --dpi {dpi}",
         output_type=pytesseract.Output.DICT,
     )
     return [
@@ -196,8 +198,13 @@ def _ler(caminho: str, config: Config) -> Leitura:
         except Exception:
             palavras = []
         if _texto_utilizavel(palavras, config.min_caracteres_digital):
-            pagina = Pagina(numero=i + 1, origem="digital", largura=float(nativas[i].width),
-                            altura=float(nativas[i].height), palavras=palavras)
+            pagina = Pagina(
+                numero=i + 1,
+                origem="digital",
+                largura=float(nativas[i].width),
+                altura=float(nativas[i].height),
+                palavras=palavras,
+            )
         else:
             try:
                 imagem = _renderizar(pdf[i], config.dpi_ocr)
@@ -209,8 +216,14 @@ def _ler(caminho: str, config: Config) -> Leitura:
                 raise ErroLeitura("O Tesseract não está instalado.") from None
             except pytesseract.TesseractError:
                 raise ErroLeitura("O Tesseract falhou; confira o idioma português.") from None
-            pagina = Pagina(numero=i + 1, origem="ocr", largura=imagem.width, altura=imagem.height,
-                            palavras=palavras, confianca=_confianca(palavras))
+            pagina = Pagina(
+                numero=i + 1,
+                origem="ocr",
+                largura=imagem.width,
+                altura=imagem.height,
+                palavras=palavras,
+                confianca=_confianca(palavras),
+            )
             if config.enviar_imagem:
                 imagens.append(_para_base64(imagem))
         if len(pagina.palavras) > MAX_PALAVRAS:
@@ -232,10 +245,17 @@ def _imagem_pagina(caminho: str, numero: int, dpi: int) -> bytes:
 
 def ler_pdf(caminho: Path, config: Config) -> Leitura:
     verificar_arquivo(caminho, config)
-    return executar_isolado(_ler, str(caminho), config, tempo_s=config.tempo_limite_s,
-                            memoria_mb=config.memoria_mb)
+    return executar_isolado(
+        _ler, str(caminho), config, tempo_s=config.tempo_limite_s, memoria_mb=config.memoria_mb
+    )
 
 
 def renderizar_pagina(caminho: Path, numero: int, config: Config, dpi: int = 110) -> bytes:
-    return executar_isolado(_imagem_pagina, str(caminho), numero, dpi,
-                            tempo_s=config.tempo_limite_s, memoria_mb=config.memoria_mb)
+    return executar_isolado(
+        _imagem_pagina,
+        str(caminho),
+        numero,
+        dpi,
+        tempo_s=config.tempo_limite_s,
+        memoria_mb=config.memoria_mb,
+    )

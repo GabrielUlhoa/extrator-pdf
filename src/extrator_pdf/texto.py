@@ -1,5 +1,6 @@
 """Organiza palavras soltas em linhas e segmentos, preservando a posição na página."""
 
+import itertools
 from dataclasses import dataclass, field
 from statistics import median
 
@@ -66,7 +67,7 @@ def _agrupar(pagina: Pagina) -> list[Linha]:
     for grupo in grupos:
         grupo.sort(key=lambda p: p.x0)
         segmentos = [Segmento([grupo[0]])]
-        for anterior, palavra in zip(grupo, grupo[1:], strict=False):
+        for anterior, palavra in itertools.pairwise(grupo):
             alt = max(anterior.base - anterior.topo, palavra.base - palavra.topo, altura)
             if palavra.x0 - anterior.x1 > 1.1 * alt:
                 segmentos.append(Segmento([palavra]))

@@ -27,24 +27,40 @@ PAGAMENTOS = [
     (FormaPagamento.DINHEIRO, r"\bdinheiro\b|\bespecie\b"),
     (FormaPagamento.TRANSFERENCIA, r"\btransferencia\b|\bted\b"),
 ]
-ROTULO_PAGAMENTO = (r"(?:forma|meio|condicao|modalidade|tipo) d[eo] (?:pagamento|pagto)"
-                    r"|pag[oa] (?:com|em|via|por)|pagamento (?:via|por|em)")
+ROTULO_PAGAMENTO = (
+    r"(?:forma|meio|condicao|modalidade|tipo) d[eo] (?:pagamento|pagto)"
+    r"|pag[oa] (?:com|em|via|por)|pagamento (?:via|por|em)"
+)
 NUMERO = r"n[º°o]\.?|no\.|num(?:ero)?\.?"
 ROTULOS_NUMERO = [
     rf"(?:numero|{NUMERO}) d[aoe] (?:nota|recibo|documento|comprovante|cupom)",
-    rf"(?:nota|recibo|documento|comprovante|cupom|autenticacao|controle)(?: fiscal)?\s*(?:{NUMERO})",
+    r"(?:nota|recibo|documento|comprovante|cupom|autenticacao|controle)(?: fiscal)?"
+    rf"\s*(?:{NUMERO})",
     rf"(?:^|\s)(?:{NUMERO})(?=[\s:]*\d)",
     r"(?:documento|recibo|nota|comprovante)\s*:",
 ]
-ROTULOS_EMISSAO = [r"emissao", r"emitid[oa](?: em)?", r"data do (?:documento|pagamento)",
-                   r"(?:realizad|efetuad|pag)o em", r"^data\b"]
-ROTULOS_TOTAL = [r"valor total d[ao]\b[^:]*", r"total (?:geral|a pagar|pago|d[aoe]s? \w+)",
-                 r"valor (?:total|pago|recebido|final)", r"^total\b"]
+ROTULOS_EMISSAO = [
+    r"emissao",
+    r"emitid[oa](?: em)?",
+    r"data do (?:documento|pagamento)",
+    r"(?:realizad|efetuad|pag)o em",
+    r"^data\b",
+]
+ROTULOS_TOTAL = [
+    r"valor total d[ao]\b[^:]*",
+    r"total (?:geral|a pagar|pago|d[aoe]s? \w+)",
+    r"valor (?:total|pago|recebido|final)",
+    r"^total\b",
+]
 FORA_TOTAL = r"subtotal|sub-total|tribut|impost|descont|itens?:"
-EMISSOR = (r"\b(?:emitente|prestador|emissor|fornecedor|beneficiario|recebedor|favorecido|"
-           r"vendedor|cedente)\b")
-CLIENTE = (r"\b(?:destinatario|tomador|cliente|pagador|comprador|consumidor|sacado|"
-           r"contratante)\b")
+EMISSOR = (
+    r"\b(?:emitente|prestador|emissor|fornecedor|beneficiario|recebedor|favorecido|"
+    r"vendedor|cedente)\b"
+)
+CLIENTE = (
+    r"\b(?:destinatario|tomador|cliente|pagador|comprador|consumidor|sacado|"
+    r"contratante)\b"
+)
 ROTULO_NOME = r"razao social|nome(?: empresarial| fantasia)?|empresa"
 EMPRESA = r"\b(?:ltda|me|epp|mei|eireli|s\.?/?a\.?|cia)\b\.?$"
 CABECALHO_ITENS = r"\b(?:descricao|descritivo|produtos?|servicos?|itens|item|discriminacao)\b"
@@ -82,8 +98,11 @@ def _palavras_do_trecho(palavras: list[Palavra], inicio: int, fim: int) -> list[
 def _vizinhos(linhas: list[Linha], i: int, s: int, fim_rotulo: int) -> Iterator[list[Palavra]]:
     """Candidatos a valor: resto do segmento, segmentos à direita e linhas logo abaixo."""
     segmento = linhas[i].segmentos[s]
-    resto = [p for p in segmento.palavras
-             if p not in _palavras_do_trecho(segmento.palavras, 0, fim_rotulo)]
+    resto = [
+        p
+        for p in segmento.palavras
+        if p not in _palavras_do_trecho(segmento.palavras, 0, fim_rotulo)
+    ]
     if resto:
         yield resto
     if s + 1 < len(linhas[i].segmentos):
@@ -174,8 +193,13 @@ def _papeis(linhas: list[Linha]) -> Iterator[tuple[str | None, int, Segmento]]:
         novos = []
         for segmento in linha.segmentos:
             texto = _busca(segmento.texto)
-            papel = ("cliente" if re.search(CLIENTE, texto)
-                     else "emissor" if re.search(EMISSOR, texto) else None)
+            papel = (
+                "cliente"
+                if re.search(CLIENTE, texto)
+                else "emissor"
+                if re.search(EMISSOR, texto)
+                else None
+            )
             if papel:
                 novos.append((segmento.x0, segmento.x1, papel))
             else:
@@ -253,9 +277,14 @@ def _quantidade_ocr(texto: str, unitario: Decimal, total: Decimal):
 
 def _itens(linhas: list[Linha]) -> tuple[list[Item], list[Palavra]]:
     inicio = next(
-        (i for i, linha in enumerate(linhas)
-         if re.search(CABECALHO_ITENS, linha.busca) and re.search(COLUNAS_VALOR, linha.busca)
-         and not RE_VALOR.search(linha.texto) and len(linha.segmentos) > 1),
+        (
+            i
+            for i, linha in enumerate(linhas)
+            if re.search(CABECALHO_ITENS, linha.busca)
+            and re.search(COLUNAS_VALOR, linha.busca)
+            and not RE_VALOR.search(linha.texto)
+            and len(linha.segmentos) > 1
+        ),
         None,
     )
     if inicio is None:
@@ -274,7 +303,8 @@ def _itens(linhas: list[Linha]) -> tuple[list[Item], list[Palavra]]:
         # "3 x 10,00 30,00": quantidade sozinha, com a descrição na linha de cima.
         so_quantidade = re.fullmatch(rf"({RE_QTD})\s*(?:un|und|pc|pcs|h)?\s*[xX×*]", antes)
         com_descricao = re.fullmatch(
-            rf"(.*[A-Za-z].*?)[\s|\[\]]+({RE_QTD})\s*(?:un|und|pc|pcs|h)?\s*[xX×*]?", antes)
+            rf"(.*[A-Za-z].*?)[\s|\[\]]+({RE_QTD})\s*(?:un|und|pc|pcs|h)?\s*[xX×*]?", antes
+        )
         quantidade = descricao = None
         if so_quantidade:
             quantidade = ler_valor(so_quantidade[1])
@@ -285,8 +315,14 @@ def _itens(linhas: list[Linha]) -> tuple[list[Item], list[Palavra]]:
             descricao, quantidade = com_descricao[1], ler_valor(com_descricao[2])
         elif antes:
             descricao, quantidade = _quantidade_ocr(bruto, valores[-2][0], valores[-1][0])
-        itens.append(Item(descricao=descricao or None, quantidade=quantidade,
-                          valor_unitario=valores[-2][0], valor_total=valores[-1][0]))
+        itens.append(
+            Item(
+                descricao=descricao or None,
+                quantidade=quantidade,
+                valor_unitario=valores[-2][0],
+                valor_total=valores[-1][0],
+            )
+        )
         usadas += _palavras_do_trecho(linha.palavras, 0, corte) + valores[-2][1] + valores[-1][1]
         pendente = None
     return itens, usadas
@@ -306,7 +342,8 @@ def extrair(linhas: list[Linha]) -> Extracao:
     }
     documento = Documento(**{campo: a.valor for campo, a in achados.items() if a})
     confianca = {
-        campo: min(p.confianca for p in a.palavras) for campo, a in achados.items()
+        campo: min(p.confianca for p in a.palavras)
+        for campo, a in achados.items()
         if a and a.palavras
     }
     return Extracao(documento, confianca)

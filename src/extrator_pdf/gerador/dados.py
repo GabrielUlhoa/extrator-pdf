@@ -8,7 +8,22 @@ from decimal import Decimal
 from ..modelos import Documento, FormaPagamento, Item, TipoDocumento
 from ..normalizacao import completar_cnpj
 
-MARCAS = ["Aurora Boreal", "Pedra Lascada", "Rio Sereno", "Vento Norte", "Lua de Papel", "Folha Dourada", "Mar Aberto", "Trilha Verde", "Ponto Cardeal", "Casa Violeta", "Nuvem Alta", "Raiz Forte", "Farol Antigo", "Areia Clara"]
+MARCAS = [
+    "Aurora Boreal",
+    "Pedra Lascada",
+    "Rio Sereno",
+    "Vento Norte",
+    "Lua de Papel",
+    "Folha Dourada",
+    "Mar Aberto",
+    "Trilha Verde",
+    "Ponto Cardeal",
+    "Casa Violeta",
+    "Nuvem Alta",
+    "Raiz Forte",
+    "Farol Antigo",
+    "Areia Clara",
+]
 RAMOS = {
     TipoDocumento.NOTA_FISCAL: ["Papelaria", "Ferragens", "Utilidades", "Informática"],
     TipoDocumento.NOTA_SERVICO: ["Consultoria", "Manutenção", "Design", "Engenharia"],
@@ -18,22 +33,47 @@ RAMOS = {
 SUFIXOS = ["Ltda", "ME", "EIRELI", "S.A."]
 PRODUTOS = {
     TipoDocumento.NOTA_FISCAL: [
-        "Caderno universitário 200 folhas", "Parafuso sextavado M8", "Cabo de rede 5 m",
-        "Caixa organizadora 20 L", "Lâmpada LED 9 W", "Teclado sem fio", "Fita isolante 20 m",
-        "Resma de papel A4", "Suporte para monitor", "Chave de fenda 1/4", "Mouse óptico",
+        "Caderno universitário 200 folhas",
+        "Parafuso sextavado M8",
+        "Cabo de rede 5 m",
+        "Caixa organizadora 20 L",
+        "Lâmpada LED 9 W",
+        "Teclado sem fio",
+        "Fita isolante 20 m",
+        "Resma de papel A4",
+        "Suporte para monitor",
+        "Chave de fenda 1/4",
+        "Mouse óptico",
     ],
     TipoDocumento.NOTA_SERVICO: [
-        "Diagnóstico de processos", "Manutenção preventiva", "Criação de identidade visual",
-        "Laudo técnico", "Configuração de servidor", "Treinamento da equipe",
-        "Revisão de projeto elétrico", "Hora técnica presencial",
+        "Diagnóstico de processos",
+        "Manutenção preventiva",
+        "Criação de identidade visual",
+        "Laudo técnico",
+        "Configuração de servidor",
+        "Treinamento da equipe",
+        "Revisão de projeto elétrico",
+        "Hora técnica presencial",
     ],
     TipoDocumento.RECIBO: [
-        "Café coado 200 ml", "Pão de queijo", "Bolo de fubá fatia", "Suco de laranja",
-        "Queijo minas 500 g", "Mel silvestre 300 g", "Biscoito de polvilho", "Água sem gás",
+        "Café coado 200 ml",
+        "Pão de queijo",
+        "Bolo de fubá fatia",
+        "Suco de laranja",
+        "Queijo minas 500 g",
+        "Mel silvestre 300 g",
+        "Biscoito de polvilho",
+        "Água sem gás",
     ],
     TipoDocumento.COMPROVANTE: [
-        "Locação de projetor", "Diária de van", "Inscrição em oficina", "Aluguel de tenda",
-        "Frete urbano", "Kit de sonorização", "Taxa de montagem", "Locação de cadeiras",
+        "Locação de projetor",
+        "Diária de van",
+        "Inscrição em oficina",
+        "Aluguel de tenda",
+        "Frete urbano",
+        "Kit de sonorização",
+        "Taxa de montagem",
+        "Locação de cadeiras",
     ],
 }
 ROTULOS_PAGAMENTO = {
@@ -82,8 +122,14 @@ def gerar_dados(tipo: TipoDocumento, rng: random.Random) -> DadosDocumento:
         quantidade = Decimal(rng.choice([1, 1, 2, 3, 4, 5, 10, 12]))
         teto = 180_000 if tipo is TipoDocumento.NOTA_SERVICO else 25_000
         unitario = Decimal(rng.randrange(150, teto)) / 100
-        itens.append(Item(descricao=descricao, quantidade=quantidade, valor_unitario=unitario,
-                          valor_total=quantidade * unitario))
+        itens.append(
+            Item(
+                descricao=descricao,
+                quantidade=quantidade,
+                valor_unitario=unitario,
+                valor_total=quantidade * unitario,
+            )
+        )
     marca, outra = rng.sample(MARCAS, 2)
     emissao = date(2025, 1, 2) + timedelta(days=rng.randrange(660))
     gabarito = Documento(

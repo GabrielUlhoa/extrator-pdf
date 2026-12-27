@@ -8,13 +8,27 @@ from decimal import Decimal, InvalidOperation
 MESES = {
     nome: i
     for i, nome in enumerate(
-        ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+        [
+            "janeiro",
+            "fevereiro",
+            "marco",
+            "abril",
+            "maio",
+            "junho",
+            "julho",
+            "agosto",
+            "setembro",
+            "outubro",
+            "novembro",
+            "dezembro",
+        ],
         start=1,
     )
 }
 _PESOS = (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
-_TROCAS_OCR = str.maketrans({"O": "0", "Q": "0", "D": "0", "I": "1", "L": "1", "S": "5", "B": "8",
-                             "Z": "2", "G": "6"})
+_TROCAS_OCR = str.maketrans(
+    {"O": "0", "Q": "0", "D": "0", "I": "1", "L": "1", "S": "5", "B": "8", "Z": "2", "G": "6"}
+)
 
 RE_CNPJ = re.compile(
     r"(?<![0-9A-Za-z])[0-9A-Za-z]{2}\s?[.,]?\s?[0-9A-Za-z]{3}\s?[.,]?\s?[0-9A-Za-z]{3}\s?/\s?"

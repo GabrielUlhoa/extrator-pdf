@@ -37,8 +37,15 @@ def layout_a(d: DadosDocumento, caminho: Path) -> None:
             c.drawString(m + 5, topo - 25 - 13 * i, linha)
 
     y -= 40
-    quadro(y, "EMITENTE", [f"Razão social: {g.emissor_nome}", f"CNPJ: {g.emissor_cnpj}",
-                           f"{d.endereco}   Tel.: {d.telefone}"])
+    quadro(
+        y,
+        "EMITENTE",
+        [
+            f"Razão social: {g.emissor_nome}",
+            f"CNPJ: {g.emissor_cnpj}",
+            f"{d.endereco}   Tel.: {d.telefone}",
+        ],
+    )
     y -= 68
     quadro(y, "DESTINATÁRIO", [f"Razão social: {d.cliente_nome}", f"CNPJ: {d.cliente_cnpj}"])
     y -= 84
@@ -97,14 +104,17 @@ def layout_b(d: DadosDocumento, caminho: Path) -> None:
     linha("-" * 40)
     linha("RECIBO DE VENDA", "Courier-Bold", 10, centro=True)
     linha(f"Recibo no. {g.numero}")
-    linha(f"Emitido em {g.data_emissao:%d/%m/%y} "
-          f"{d.rng.randint(8, 21):02d}:{d.rng.randint(0, 59):02d}")
+    linha(
+        f"Emitido em {g.data_emissao:%d/%m/%y} "
+        f"{d.rng.randint(8, 21):02d}:{d.rng.randint(0, 59):02d}"
+    )
     linha("-" * 40)
     linha("ITEM", direita="VALOR")
     for item in g.itens:
         linha(item.descricao)
-        linha(f"  {item.quantidade} x {moeda(item.valor_unitario)}",
-              direita=moeda(item.valor_total))
+        linha(
+            f"  {item.quantidade} x {moeda(item.valor_unitario)}", direita=moeda(item.valor_total)
+        )
     linha("-" * 40)
     linha("TOTAL R$", "Courier-Bold", 10, direita=moeda(g.valor_total))
     linha(f"Pago com: {d.pagamento}")
@@ -137,7 +147,20 @@ def layout_c(d: DadosDocumento, caminho: Path) -> None:
         c.setFont("Times-Bold", 11)
         c.drawString(x, y - 14, valor)
 
-    meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+    meses = [
+        "janeiro",
+        "fevereiro",
+        "março",
+        "abril",
+        "maio",
+        "junho",
+        "julho",
+        "agosto",
+        "setembro",
+        "outubro",
+        "novembro",
+        "dezembro",
+    ]
     e = g.data_emissao
     y = altura - 42 * mm
     par(m, y, "Número da nota", g.numero)
