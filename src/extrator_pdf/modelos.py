@@ -110,12 +110,13 @@ class Uso(BaseModel):
 class Resultado(BaseModel):
     arquivo: str
     modo: Modo
-    situacao: Literal["aprovado", "revisao", "erro"]
+    situacao: Literal["aprovado", "revisao", "revisado", "erro"]
     origem: str | None = None
     documento: Documento = Field(default_factory=Documento)
     motivos: list[Motivo] = Field(default_factory=list)
     fontes: dict[str, str] = Field(default_factory=dict)
     uso: Uso = Field(default_factory=Uso)
+    paginas: int = 0
     segundos: float = 0
 
 
@@ -126,14 +127,11 @@ class ItemLLM(BaseModel):
     valor_total: str | None = Field(description="Valor total do item, copiado como impresso.")
 
 
+# O modelo só transcreve: datas, CNPJ e valores chegam como texto e são interpretados pelos
+# mesmos conversores das regras. Todos os campos são obrigatórios e aceitam nulo porque o
+# Haiku 5.5 pode pular campos opcionais, segundo a documentação. Fica como comentário, e não
+# docstring, porque a docstring seria enviada à API dentro do esquema.
 class RespostaLLM(BaseModel):
-    """Esquema da saída estruturada.
-
-    O modelo só transcreve. Datas, CNPJ e valores chegam como texto e são interpretados
-    pelos mesmos conversores usados nas regras. Todos os campos são obrigatórios e aceitam
-    nulo: o Haiku 5.5 pode pular campos opcionais, segundo a documentação.
-    """
-
     tipo: TipoDocumento | None = Field(description="Tipo do documento.")
     numero: str | None = Field(description="Número do documento, copiado como impresso.")
     data_emissao: str | None = Field(description="Data de emissão, copiada como impressa.")

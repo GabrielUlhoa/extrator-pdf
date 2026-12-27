@@ -41,6 +41,8 @@ class Config(BaseSettings):
     porta_tela: int = 8511
     url_api: str = "http://127.0.0.1:8010"
     retencao_horas: float = Field(72, gt=0)
+    hosts_permitidos: list[str] = ["localhost", "127.0.0.1", "api"]
+    token_api: SecretStr | None = None
 
     @property
     def tem_chave(self) -> bool:
