@@ -1,0 +1,47 @@
+{
+  "arquivo": "a_01_digital.pdf",
+  "layout": "a",
+  "versao": "digital",
+  "conjunto": "desenvolvimento",
+  "documento": {
+    "tipo": "nota_fiscal",
+    "numero": "515636",
+    "data_emissao": "2026-03-21",
+    "emissor_nome": "Informática Trilha Verde EIRELI",
+    "emissor_cnpj": "99.971.014/9233-15",
+    "itens": [
+      {
+        "descricao": "Caixa organizadora 20 L",
+        "quantidade": "1",
+        "valor_unitario": "194.72",
+        "valor_total": "194.72"
+      },
+      {
+        "descricao": "Suporte para monitor",
+        "quantidade": "4",
+        "valor_unitario": "168.22",
+        "valor_total": "672.88"
+      },
+      {
+        "descricao": "Fita isolante 20 m",
+        "quantidade": "10",
+        "valor_unitario": "212.17",
+        "valor_total": "2121.70"
+      },
+      {
+        "descricao": "Chave de fenda 1/4",
+        "quantidade": "1",
+        "valor_unitario": "8.61",
+        "valor_total": "8.61"
+      },
+      {
+        "descricao": "Cabo de rede 5 m",
+        "quantidade": "4",
+        "valor_unitario": "44.68",
+        "valor_total": "178.72"
+      }
+    ],
+    "valor_total": "3176.63",
+    "forma_pagamento": "transferencia"
+  }
+}

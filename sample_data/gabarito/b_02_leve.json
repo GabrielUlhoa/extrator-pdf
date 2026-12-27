@@ -1,0 +1,23 @@
+{
+  "arquivo": "b_02_leve.pdf",
+  "layout": "b",
+  "versao": "leve",
+  "conjunto": "desenvolvimento",
+  "documento": {
+    "tipo": "recibo",
+    "numero": "491164",
+    "data_emissao": "2025-01-03",
+    "emissor_nome": "Café Pedra Lascada S.A.",
+    "emissor_cnpj": "99.988.687/9544-29",
+    "itens": [
+      {
+        "descricao": "Água sem gás",
+        "quantidade": "2",
+        "valor_unitario": "138.01",
+        "valor_total": "276.02"
+      }
+    ],
+    "valor_total": "276.02",
+    "forma_pagamento": "pix"
+  }
+}

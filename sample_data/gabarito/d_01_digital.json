@@ -1,0 +1,41 @@
+{
+  "arquivo": "d_01_digital.pdf",
+  "layout": "d",
+  "versao": "digital",
+  "conjunto": "teste",
+  "documento": {
+    "tipo": "comprovante_pagamento",
+    "numero": "710564",
+    "data_emissao": "2026-06-14",
+    "emissor_nome": "Eventos Trilha Verde EIRELI",
+    "emissor_cnpj": "9Z.H0H.27E/9954-77",
+    "itens": [
+      {
+        "descricao": "Kit de sonorização",
+        "quantidade": "10",
+        "valor_unitario": "81.99",
+        "valor_total": "819.90"
+      },
+      {
+        "descricao": "Inscrição em oficina",
+        "quantidade": "12",
+        "valor_unitario": "217.54",
+        "valor_total": "2610.48"
+      },
+      {
+        "descricao": "Diária de van",
+        "quantidade": "12",
+        "valor_unitario": "173.75",
+        "valor_total": "2085.00"
+      },
+      {
+        "descricao": "Taxa de montagem",
+        "quantidade": "1",
+        "valor_unitario": "246.61",
+        "valor_total": "246.61"
+      }
+    ],
+    "valor_total": "5761.99",
+    "forma_pagamento": "dinheiro"
+  }
+}

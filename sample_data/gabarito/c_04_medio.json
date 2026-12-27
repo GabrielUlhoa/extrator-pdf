@@ -1,0 +1,29 @@
+{
+  "arquivo": "c_04_medio.pdf",
+  "layout": "c",
+  "versao": "medio",
+  "conjunto": "desenvolvimento",
+  "documento": {
+    "tipo": "nota_servico",
+    "numero": "367708",
+    "data_emissao": "2025-01-19",
+    "emissor_nome": "Engenharia Casa Violeta S.A.",
+    "emissor_cnpj": "99.986.600/9693-25",
+    "itens": [
+      {
+        "descricao": "Configuração de servidor",
+        "quantidade": "4",
+        "valor_unitario": "1791.4",
+        "valor_total": "7165.6"
+      },
+      {
+        "descricao": "Hora técnica presencial",
+        "quantidade": "1",
+        "valor_unitario": "725.62",
+        "valor_total": "725.62"
+      }
+    ],
+    "valor_total": "7891.22",
+    "forma_pagamento": "transferencia"
+  }
+}

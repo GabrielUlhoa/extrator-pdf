@@ -1,0 +1,41 @@
+{
+  "arquivo": "b_01_digital.pdf",
+  "layout": "b",
+  "versao": "digital",
+  "conjunto": "desenvolvimento",
+  "documento": {
+    "tipo": "recibo",
+    "numero": "592637",
+    "data_emissao": "2026-08-30",
+    "emissor_nome": "Café Ponto Cardeal EIRELI",
+    "emissor_cnpj": "99.927.620/9185-00",
+    "itens": [
+      {
+        "descricao": "Pão de queijo",
+        "quantidade": "10",
+        "valor_unitario": "134.23",
+        "valor_total": "1342.30"
+      },
+      {
+        "descricao": "Biscoito de polvilho",
+        "quantidade": "3",
+        "valor_unitario": "48.62",
+        "valor_total": "145.86"
+      },
+      {
+        "descricao": "Bolo de fubá fatia",
+        "quantidade": "3",
+        "valor_unitario": "130.84",
+        "valor_total": "392.52"
+      },
+      {
+        "descricao": "Suco de laranja",
+        "quantidade": "12",
+        "valor_unitario": "132.15",
+        "valor_total": "1585.80"
+      }
+    ],
+    "valor_total": "3466.48",
+    "forma_pagamento": "cartao_debito"
+  }
+}

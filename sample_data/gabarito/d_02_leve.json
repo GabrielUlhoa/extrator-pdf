@@ -1,0 +1,29 @@
+{
+  "arquivo": "d_02_leve.pdf",
+  "layout": "d",
+  "versao": "leve",
+  "conjunto": "teste",
+  "documento": {
+    "tipo": "comprovante_pagamento",
+    "numero": "364610",
+    "data_emissao": "2026-07-08",
+    "emissor_nome": "Eventos Aurora Boreal ME",
+    "emissor_cnpj": "99.925.137/9440-74",
+    "itens": [
+      {
+        "descricao": "Kit de sonorização",
+        "quantidade": "1",
+        "valor_unitario": "50.05",
+        "valor_total": "50.05"
+      },
+      {
+        "descricao": "Frete urbano",
+        "quantidade": "5",
+        "valor_unitario": "186.29",
+        "valor_total": "931.45"
+      }
+    ],
+    "valor_total": "981.50",
+    "forma_pagamento": "dinheiro"
+  }
+}

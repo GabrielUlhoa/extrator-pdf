@@ -1,0 +1,53 @@
+{
+  "arquivo": "a_04_medio.pdf",
+  "layout": "a",
+  "versao": "medio",
+  "conjunto": "desenvolvimento",
+  "documento": {
+    "tipo": "nota_fiscal",
+    "numero": "063914",
+    "data_emissao": "2026-08-21",
+    "emissor_nome": "Papelaria Aurora Boreal Ltda",
+    "emissor_cnpj": "99.944.971/9095-20",
+    "itens": [
+      {
+        "descricao": "Cabo de rede 5 m",
+        "quantidade": "5",
+        "valor_unitario": "217.8",
+        "valor_total": "1089.0"
+      },
+      {
+        "descricao": "Caixa organizadora 20 L",
+        "quantidade": "4",
+        "valor_unitario": "89.46",
+        "valor_total": "357.84"
+      },
+      {
+        "descricao": "Parafuso sextavado M8",
+        "quantidade": "10",
+        "valor_unitario": "109.26",
+        "valor_total": "1092.60"
+      },
+      {
+        "descricao": "Mouse óptico",
+        "quantidade": "1",
+        "valor_unitario": "201.85",
+        "valor_total": "201.85"
+      },
+      {
+        "descricao": "Fita isolante 20 m",
+        "quantidade": "12",
+        "valor_unitario": "240.82",
+        "valor_total": "2889.84"
+      },
+      {
+        "descricao": "Teclado sem fio",
+        "quantidade": "2",
+        "valor_unitario": "94.34",
+        "valor_total": "188.68"
+      }
+    ],
+    "valor_total": "5819.81",
+    "forma_pagamento": "dinheiro"
+  }
+}
