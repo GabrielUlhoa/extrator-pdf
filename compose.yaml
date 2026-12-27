@@ -1,0 +1,37 @@
+# As portas só ficam acessíveis nesta máquina. Mude com EXTRATOR_PORTA_API e EXTRATOR_PORTA_TELA.
+services:
+  api:
+    build: .
+    image: extrator-pdf
+    init: true
+    ports: ["127.0.0.1:${EXTRATOR_PORTA_API:-8010}:8010"]
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      EXTRATOR_LIMITE_USD: ${EXTRATOR_LIMITE_USD:-5}
+      EXTRATOR_TOKEN_API: ${EXTRATOR_TOKEN_API:-}
+    volumes: ["dados:/app/data"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8010/saude')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 4g
+
+  tela:
+    image: extrator-pdf
+    pull_policy: never
+    init: true
+    command: ["extrator", "tela", "--host", "0.0.0.0", "--porta", "8511"]
+    ports: ["127.0.0.1:${EXTRATOR_PORTA_TELA:-8511}:8511"]
+    environment:
+      EXTRATOR_URL_API: http://api:8010
+      EXTRATOR_TOKEN_API: ${EXTRATOR_TOKEN_API:-}
+    depends_on:
+      api: {condition: service_healthy}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  dados:

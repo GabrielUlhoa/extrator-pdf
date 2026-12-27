@@ -1,0 +1,10 @@
+.git
+.venv
+.env
+.env.*
+data
+docs
+tests
+sample_data
+PROMPT.md
+**/__pycache__
