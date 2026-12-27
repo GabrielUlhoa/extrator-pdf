@@ -1,0 +1,520 @@
+{
+  "data": "2026-12-27",
+  "llm": "simulado",
+  "modelo": "claude-haiku-5-5",
+  "ambiente": "Python 3.12.3, 3 leituras por vez",
+  "custo_estimado_usd": {
+    "llm": 0.0801539,
+    "combinado": 0.0340359
+  },
+  "modos": {
+    "regras": {
+      "desenvolvimento": {
+        "documentos": 72,
+        "acerto_por_campo": {
+          "tipo": 0.9861111111111112,
+          "numero": 0.9444444444444444,
+          "data_emissao": 0.9444444444444444,
+          "emissor_nome": 0.9166666666666666,
+          "emissor_cnpj": 0.9166666666666666,
+          "itens": 0.8333333333333334,
+          "valor_total": 0.9305555555555556,
+          "forma_pagamento": 0.9166666666666666
+        },
+        "documentos_corretos": 58,
+        "aprovados_sem_revisao": 48,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 0,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 1.372552997999719,
+        "segundos_total": 252.4535224600022
+      },
+      "desenvolvimento/digital": {
+        "documentos": 36,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 1.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 1.0,
+          "emissor_cnpj": 1.0,
+          "itens": 1.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 36,
+        "aprovados_sem_revisao": 36,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 0,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 0.10289097099985156,
+        "segundos_total": 4.58143569799995
+      },
+      "desenvolvimento/digitalizado": {
+        "documentos": 36,
+        "acerto_por_campo": {
+          "tipo": 0.9722222222222222,
+          "numero": 0.8888888888888888,
+          "data_emissao": 0.8888888888888888,
+          "emissor_nome": 0.8333333333333334,
+          "emissor_cnpj": 0.8333333333333334,
+          "itens": 0.6666666666666666,
+          "valor_total": 0.8611111111111112,
+          "forma_pagamento": 0.8333333333333334
+        },
+        "documentos_corretos": 22,
+        "aprovados_sem_revisao": 12,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 0,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 6.854978035500153,
+        "segundos_total": 247.87208676200225
+      },
+      "desenvolvimento/leve": {
+        "documentos": 12,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 1.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 1.0,
+          "emissor_cnpj": 0.9166666666666666,
+          "itens": 1.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 11,
+        "aprovados_sem_revisao": 6,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 0,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 6.854978035500153,
+        "segundos_total": 82.55810686899986
+      },
+      "desenvolvimento/medio": {
+        "documentos": 12,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 1.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 1.0,
+          "emissor_cnpj": 1.0,
+          "itens": 0.9166666666666666,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 11,
+        "aprovados_sem_revisao": 6,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 0,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 6.008262543000001,
+        "segundos_total": 72.72779695200188
+      },
+      "desenvolvimento/pesado": {
+        "documentos": 12,
+        "acerto_por_campo": {
+          "tipo": 0.9166666666666666,
+          "numero": 0.6666666666666666,
+          "data_emissao": 0.6666666666666666,
+          "emissor_nome": 0.5,
+          "emissor_cnpj": 0.5833333333333334,
+          "itens": 0.08333333333333333,
+          "valor_total": 0.5833333333333334,
+          "forma_pagamento": 0.5
+        },
+        "documentos_corretos": 0,
+        "aprovados_sem_revisao": 0,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 0,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 8.381568783000148,
+        "segundos_total": 92.58618294100052
+      },
+      "teste": {
+        "documentos": 24,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 0.0,
+          "data_emissao": 0.9166666666666666,
+          "emissor_nome": 0.8333333333333334,
+          "emissor_cnpj": 0.9583333333333334,
+          "itens": 0.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 0.8333333333333334
+        },
+        "documentos_corretos": 0,
+        "aprovados_sem_revisao": 0,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 0,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 1.262377397999444,
+        "segundos_total": 58.67331210600514
+      },
+      "teste/digital": {
+        "documentos": 12,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 0.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 1.0,
+          "emissor_cnpj": 1.0,
+          "itens": 0.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 0,
+        "aprovados_sem_revisao": 0,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 0,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 0.07983444100045745,
+        "segundos_total": 1.330550003002827
+      },
+      "teste/digitalizado": {
+        "documentos": 12,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 0.0,
+          "data_emissao": 0.8333333333333334,
+          "emissor_nome": 0.6666666666666666,
+          "emissor_cnpj": 0.9166666666666666,
+          "itens": 0.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 0.6666666666666666
+        },
+        "documentos_corretos": 0,
+        "aprovados_sem_revisao": 0,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 0,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 4.47428226799957,
+        "segundos_total": 57.342762103002315
+      },
+      "teste/leve": {
+        "documentos": 4,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 0.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 1.0,
+          "emissor_cnpj": 0.75,
+          "itens": 0.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 0,
+        "aprovados_sem_revisao": 0,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 0,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 4.748029298500114,
+        "segundos_total": 19.13516571799937
+      },
+      "teste/medio": {
+        "documentos": 4,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 0.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 0.75,
+          "emissor_cnpj": 1.0,
+          "itens": 0.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 0,
+        "aprovados_sem_revisao": 0,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 0,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 4.038154602999839,
+        "segundos_total": 19.66815183700055
+      },
+      "teste/pesado": {
+        "documentos": 4,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 0.0,
+          "data_emissao": 0.5,
+          "emissor_nome": 0.25,
+          "emissor_cnpj": 1.0,
+          "itens": 0.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 0.0
+        },
+        "documentos_corretos": 0,
+        "aprovados_sem_revisao": 0,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 0,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 4.800725277500078,
+        "segundos_total": 18.539444548002393
+      }
+    },
+    "combinado": {
+      "desenvolvimento": {
+        "documentos": 72,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 0.9861111111111112,
+          "data_emissao": 1.0,
+          "emissor_nome": 0.9722222222222222,
+          "emissor_cnpj": 1.0,
+          "itens": 0.9861111111111112,
+          "valor_total": 0.9861111111111112,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 68,
+        "aprovados_sem_revisao": 48,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 14,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 1.3740808649999963,
+        "segundos_total": 252.54287201900388
+      },
+      "desenvolvimento/digital": {
+        "documentos": 36,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 1.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 1.0,
+          "emissor_cnpj": 1.0,
+          "itens": 1.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 36,
+        "aprovados_sem_revisao": 36,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 0,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 0.10301791949996186,
+        "segundos_total": 4.599790574002327
+      },
+      "desenvolvimento/digitalizado": {
+        "documentos": 36,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 0.9722222222222222,
+          "data_emissao": 1.0,
+          "emissor_nome": 0.9444444444444444,
+          "emissor_cnpj": 1.0,
+          "itens": 0.9722222222222222,
+          "valor_total": 0.9722222222222222,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 32,
+        "aprovados_sem_revisao": 12,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 14,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 6.855040367000129,
+        "segundos_total": 247.94308144500155
+      },
+      "desenvolvimento/leve": {
+        "documentos": 12,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 1.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 1.0,
+          "emissor_cnpj": 1.0,
+          "itens": 1.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 12,
+        "aprovados_sem_revisao": 6,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 1,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 6.855040367000129,
+        "segundos_total": 82.56270392299757
+      },
+      "desenvolvimento/medio": {
+        "documentos": 12,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 1.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 1.0,
+          "emissor_cnpj": 1.0,
+          "itens": 1.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 12,
+        "aprovados_sem_revisao": 6,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 1,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 6.009195953000926,
+        "segundos_total": 72.73610936000296
+      },
+      "desenvolvimento/pesado": {
+        "documentos": 12,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 0.9166666666666666,
+          "data_emissao": 1.0,
+          "emissor_nome": 0.8333333333333334,
+          "emissor_cnpj": 1.0,
+          "itens": 0.9166666666666666,
+          "valor_total": 0.9166666666666666,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 8,
+        "aprovados_sem_revisao": 0,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 12,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 8.38405575600018,
+        "segundos_total": 92.64426816200103
+      },
+      "teste": {
+        "documentos": 24,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 1.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 0.8333333333333334,
+          "emissor_cnpj": 1.0,
+          "itens": 1.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 20,
+        "aprovados_sem_revisao": 17,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 24,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 1.2663272014997347,
+        "segundos_total": 58.7692981520031
+      },
+      "teste/digital": {
+        "documentos": 12,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 1.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 1.0,
+          "emissor_cnpj": 1.0,
+          "itens": 1.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 12,
+        "aprovados_sem_revisao": 12,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 12,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 0.08489574250006626,
+        "segundos_total": 1.3840657570008261
+      },
+      "teste/digitalizado": {
+        "documentos": 12,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 1.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 0.6666666666666666,
+          "emissor_cnpj": 1.0,
+          "itens": 1.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 8,
+        "aprovados_sem_revisao": 5,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 12,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 4.476646099500158,
+        "segundos_total": 57.38523239500228
+      },
+      "teste/leve": {
+        "documentos": 4,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 1.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 1.0,
+          "emissor_cnpj": 1.0,
+          "itens": 1.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 4,
+        "aprovados_sem_revisao": 2,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 4,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 4.752143308500308,
+        "segundos_total": 19.14781810600016
+      },
+      "teste/medio": {
+        "documentos": 4,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 1.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 0.75,
+          "emissor_cnpj": 1.0,
+          "itens": 1.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 3,
+        "aprovados_sem_revisao": 3,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 4,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 4.042161243500232,
+        "segundos_total": 19.68132077500013
+      },
+      "teste/pesado": {
+        "documentos": 4,
+        "acerto_por_campo": {
+          "tipo": 1.0,
+          "numero": 1.0,
+          "data_emissao": 1.0,
+          "emissor_nome": 0.25,
+          "emissor_cnpj": 1.0,
+          "itens": 1.0,
+          "valor_total": 1.0,
+          "forma_pagamento": 1.0
+        },
+        "documentos_corretos": 1,
+        "aprovados_sem_revisao": 0,
+        "erros_silenciosos": 0,
+        "chamadas_llm": 4,
+        "falhas_llm": 0,
+        "custo_usd": 0,
+        "segundos_mediana": 4.804244257000391,
+        "segundos_total": 18.556093514001986
+      }
+    }
+  }
+}
