@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "extrator-pdf"
+version = "1.0.0"
+description = "Extrai dados estruturados e validados de notas e comprovantes em PDF, com regras, OCR e LLM sob demanda."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic==2.25.0",
+    "fastapi==0.169.1",
+    "httpx==0.29.0",
+    "matplotlib==3.11.2",
+    "numpy==2.5.5",
+    "openpyxl==3.1.5",
+    "pandas==3.1.2",
+    "pdfplumber==0.11.11",
+    "pillow==13.0.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "pypdfium2==5.16.1",
+    "pytesseract==0.3.13",
+    "python-multipart==0.0.37",
+    "reportlab==5.2.0",
+    "streamlit==1.69.0",
+    "uvicorn==0.58.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.8"]
+
+[project.scripts]
+extrator = "extrator_pdf.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["ocr: usa o Tesseract (mais lento)"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
