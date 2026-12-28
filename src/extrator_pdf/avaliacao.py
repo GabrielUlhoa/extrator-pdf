@@ -258,6 +258,9 @@ def relatorio(r: dict) -> str:
     return "\n".join(linhas)
 
 
+TINTA, PAPEL = "#1F1B17", "#F2E5D3"
+
+
 def grafico(r: dict, destino: Path) -> None:
     """Acerto por campo só com regras: conjunto de desenvolvimento contra layout reservado."""
     import matplotlib
@@ -266,25 +269,32 @@ def grafico(r: dict, destino: Path) -> None:
     import matplotlib.pyplot as plt
 
     regras = r["modos"]["regras"]
-    fig, eixo = plt.subplots(figsize=(9, 4.6), layout="constrained")
+    fig, eixo = plt.subplots(figsize=(9, 4.6), layout="constrained", facecolor=PAPEL)
+    eixo.set_facecolor(PAPEL)
     series = [
-        ("desenvolvimento", "Layouts A, B e C", "#2a78d6"),
-        ("teste", "Layout D (reservado)", "#eb6834"),
+        ("desenvolvimento", "Layouts A, B e C", TINTA, ""),
+        ("teste", "Layout D (reservado)", PAPEL, "/////"),
     ]
     posicoes = range(len(CAMPOS))
-    for n, (conjunto, rotulo, cor) in enumerate(series):
+    for n, (conjunto, rotulo, cor, trama) in enumerate(series):
         if conjunto not in regras:
             continue
         valores = [100 * regras[conjunto]["acerto_por_campo"][c] for c in CAMPOS]
         barras = eixo.barh(
-            [p + (n - 0.5) * 0.38 for p in posicoes], valores, 0.36, label=rotulo, color=cor
+            [p + (n - 0.5) * 0.38 for p in posicoes],
+            valores,
+            0.36,
+            label=rotulo,
+            facecolor=cor,
+            edgecolor=TINTA,
+            hatch=trama,
         )
-        eixo.bar_label(barras, fmt="%.0f%%", padding=3, fontsize=9, color="#444444")
+        eixo.bar_label(barras, fmt="%.0f%%", padding=3, fontsize=9, color=TINTA)
     eixo.set_yticks(list(posicoes), [NOMES[c] for c in CAMPOS])
     eixo.invert_yaxis()
     eixo.set_xlim(0, 108)
     eixo.set_xticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
-    eixo.grid(axis="x", color="#e5e5e5", linewidth=0.8)
+    eixo.grid(axis="x", color="#D8C8B6", linewidth=0.8)
     eixo.set_axisbelow(True)
     eixo.spines[["top", "right", "left"]].set_visible(False)
     eixo.tick_params(length=0)

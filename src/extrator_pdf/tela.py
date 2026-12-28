@@ -2,6 +2,7 @@
 
 from datetime import date
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
 
 import httpx
 import pandas as pd
@@ -31,6 +32,14 @@ SITUACOES = {
     "revisado": "Revisados",
     "erro": "Com erro",
 }
+ESTILO = Path(__file__).with_name("estilo.css").read_text(encoding="utf-8")
+CABECALHO = """
+<div class="bu-topo">
+  <span class="bu-logo" aria-hidden="true">E</span>
+  <h1>Revisão de documentos</h1>
+  <span class="bu-regua" aria-hidden="true"></span>
+</div>
+"""
 FONTES = {"regras": "regras", "llm": "LLM", "pessoa": "revisão humana"}
 
 
@@ -134,7 +143,7 @@ def formulario(registro: dict) -> None:
     pendentes = {m["campo"] for m in resultado["motivos"]}
 
     def rotulo(texto: str, campo: str) -> str:
-        return f":orange[**{texto}** — conferir]" if campo in pendentes else texto
+        return f"**{texto} — conferir**" if campo in pendentes else texto
 
     with st.form(f"form-{id_}"):
         a, b = st.columns(2)
@@ -170,9 +179,9 @@ def formulario(registro: dict) -> None:
             columns=["Descrição", "Qtd.", "Unitário", "Total"],
             dtype="string",
         )
-        largura = {"Descrição": st.column_config.TextColumn(width=210)} | {
+        largura = {"Descrição": st.column_config.TextColumn(width=180)} | {
             c: st.column_config.TextColumn(width=w)
-            for c, w in (("Qtd.", 50), ("Unitário", 80), ("Total", 90))
+            for c, w in (("Qtd.", 72), ("Unitário", 100), ("Total", 88))
         }
         tabela = st.data_editor(
             tabela,
@@ -236,8 +245,8 @@ def formulario(registro: dict) -> None:
 
 def main() -> None:
     st.set_page_config("Revisão de documentos", ":material/fact_check:", layout="wide")
-    st.html("<style>.stMainBlockContainer{padding-top:2.5rem;padding-inline:2.5rem}</style>")
-    st.title("Revisão de documentos")
+    st.html(f"<style>{ESTILO}</style>")
+    st.html(CABECALHO)
     if aviso := st.session_state.pop("aviso", None):
         st.toast(aviso, icon=":material/check_circle:")
     barra_lateral()

@@ -166,6 +166,7 @@ src/extrator_pdf/
   pipeline.py       junta as etapas e decide entre aprovar e revisar
   avaliacao.py      comparação com o gabarito
   api.py, tela.py, cli.py, exportacao.py, armazenamento.py
+  estilo.css        visual da tela, com as fontes em static/ (licença OFL)
 sample_data/        8 PDFs de exemplo com gabarito
 docs/resultados/    relatórios e números usados neste README
 ```

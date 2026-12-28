@@ -1,0 +1,96 @@
+/* Buril: só tinta e papel. O tom vem da densidade das linhas, nunca de cor.
+   As cores e fontes que o Streamlit aceita como tema ficam em cli.py; aqui fica o resto. */
+@font-face { font-family: 'IM Fell English'; src: url('app/static/im-fell-english.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Spectral'; font-weight: 400; src: url('app/static/spectral-400.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Spectral'; font-weight: 500; src: url('app/static/spectral-500.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Spectral'; font-weight: 600 700; src: url('app/static/spectral-600.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'UnifrakturMaguntia'; src: url('app/static/unifraktur-maguntia.woff2') format('woff2'); font-display: swap; }
+
+:root {
+  --bu-papel: #F2E5D3;
+  --bu-margem: #E7D6C2;
+  --bu-papel-claro: #FAF2E6;
+  --bu-papel-envelhecido: #D8C8B6;
+  --bu-grafite: #5A5043;
+  --bu-tinta: #1F1B17;
+  --bu-filete: 1px solid var(--bu-tinta);
+  --bu-chapa: 0 0 0 4px var(--bu-margem), 0 0 0 5px var(--bu-tinta);
+  --bu-hachura: repeating-linear-gradient(-45deg, var(--bu-papel) 0 3px, #CDBDA8 3px 4px);
+  --bu-cruzada: repeating-linear-gradient(-45deg, transparent 0 3px, var(--bu-tinta) 3px 4px),
+    repeating-linear-gradient(45deg, var(--bu-papel) 0 3px, var(--bu-tinta) 3px 4px);
+}
+
+/* Página */
+.stApp::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: 14px; z-index: 1000000;
+  background: var(--bu-cruzada); border-bottom: var(--bu-filete); pointer-events: none;
+}
+[data-testid="stHeader"] { background: transparent; top: 14px; }
+.stMainBlockContainer { padding: 3.25rem 2.5rem 4rem; }
+[data-testid="stSidebar"] { border-right: var(--bu-filete); }
+h1, h2, h3 { font-weight: 400 !important; letter-spacing: 0 !important; }
+:focus-visible { outline: 2px solid var(--bu-grafite) !important; outline-offset: 3px; }
+
+/* Cabeçalho: capitular, título e régua hachurada */
+.bu-topo { display: flex; align-items: center; gap: 20px; padding: 5px 5px 8px; }
+.bu-topo h1 { margin: 0; padding: 0; font: 400 clamp(32px, 4vw, 48px)/1.1 'IM Fell English', Georgia, serif; }
+.bu-logo {
+  flex: none; width: 56px; height: 56px; display: grid; place-items: center;
+  background: var(--bu-papel); border: var(--bu-filete);
+  box-shadow: 0 0 0 3px var(--bu-papel), 0 0 0 4px var(--bu-tinta);
+  font: 400 38px/1 'UnifrakturMaguntia', serif;
+}
+.bu-regua {
+  flex: 1; height: 10px; border-block: var(--bu-filete);
+  background: repeating-linear-gradient(-45deg, var(--bu-tinta) 0 1px, transparent 1px 4px);
+}
+
+/* Painéis com a marca da chapa */
+[data-testid="stForm"], [data-testid="stImage"] img {
+  background: var(--bu-papel); border: var(--bu-filete); box-shadow: var(--bu-chapa);
+}
+[data-testid="stForm"] { padding: 24px; }
+[data-testid="stForm"], [data-testid="stImage"] { margin: 5px; }
+[data-testid="stForm"] { width: calc(100% - 10px); }
+
+/* Avisos: papel sobre tinta, sem cor de estado */
+[data-testid="stAlertContainer"] {
+  background: var(--bu-tinta); color: var(--bu-papel); padding: 24px;
+  outline: 1px solid var(--bu-papel); outline-offset: -8px;
+}
+[data-testid="stAlertContainer"] * { color: var(--bu-papel) !important; }
+[data-testid="stToast"] { background: var(--bu-papel); border: var(--bu-filete); box-shadow: var(--bu-chapa); }
+
+/* Botões: principal com filete duplo, envio hachurado, demais em contorno */
+.stApp button[data-testid^="stBaseButton-"], .stApp button[data-testid^="stBaseButton-"] p { font-weight: 500; letter-spacing: 0.04em; }
+.stApp button[data-testid="stBaseButton-secondary"] {
+  min-height: 44px; background: transparent; color: var(--bu-tinta); border: var(--bu-filete);
+}
+[data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"] { background: var(--bu-hachura); }
+.stApp button[data-testid^="stBaseButton-primary"] {
+  min-height: 48px; padding-inline: 26px; background: var(--bu-tinta); color: var(--bu-papel);
+  border: var(--bu-filete); box-shadow: 0 0 0 3px var(--bu-papel), 0 0 0 4px var(--bu-tinta);
+}
+.stApp button[data-testid="stBaseButton-secondary"]:hover:not(:disabled) { background: var(--bu-tinta); color: var(--bu-papel); }
+.stApp button[data-testid^="stBaseButton-primary"]:hover:not(:disabled) { background: var(--bu-grafite); }
+.stApp button[data-testid^="stBaseButton-"]:disabled {
+  background: var(--bu-margem); color: var(--bu-grafite); border: 1px dashed var(--bu-grafite); box-shadow: none;
+}
+
+/* Aba ativa em tinta; textos secundários em grafite, com contraste suficiente */
+.stApp button[data-variant="segmented_control"] { background: var(--bu-papel); }
+.stApp button[data-variant="segmented_control"][aria-checked="true"] { background: var(--bu-tinta); color: var(--bu-papel); }
+.stApp button[data-variant="segmented_control"][aria-checked="true"] * { color: inherit; }
+[data-testid="stCaptionContainer"], [data-testid="stFileUploaderDropzoneInstructions"] *,
+[data-testid="stCheckbox"] label:has(input:disabled) * { color: var(--bu-grafite) !important; opacity: 1; }
+[data-testid="stCheckbox"] label:has(input[role="switch"]:disabled) > div:first-of-type > div { background: var(--bu-grafite); }
+
+/* Campo a conferir: o rótulo vem em negrito e o campo ganha filete duplo */
+:is([data-testid="stTextInput"], [data-testid="stSelectbox"]):has([data-testid="stWidgetLabel"] strong)
+  :is([data-testid="stTextInputRootElement"], [data-baseweb="select"] > div) { border: 3px double var(--bu-tinta); }
+
+@media (max-width: 640px) {
+  .stMainBlockContainer { padding-inline: 1.25rem; }
+  .bu-regua { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .stApp button { transition: none; } }

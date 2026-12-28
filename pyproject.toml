@@ -37,6 +37,9 @@ extrator = "extrator_pdf.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+extrator_pdf = ["estilo.css", "static/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"

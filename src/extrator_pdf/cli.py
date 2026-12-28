@@ -108,13 +108,33 @@ def _api(args, config: Config) -> int:
     return 0
 
 
+# Paleta e fontes do estilo Buril. O restante do visual está em estilo.css.
+TEMA = {
+    "base": "light",
+    "primaryColor": "#1F1B17",
+    "backgroundColor": "#E7D6C2",
+    "secondaryBackgroundColor": "#FAF2E6",
+    "textColor": "#1F1B17",
+    "linkColor": "#3A3128",
+    "borderColor": "#1F1B17",
+    "showWidgetBorder": "true",
+    "baseRadius": "none",
+    "font": "Spectral, Georgia, serif",
+    "headingFont": "'IM Fell English', Georgia, serif",
+    "dataframeBorderColor": "#B2A595",
+    "dataframeHeaderBackgroundColor": "#D8C8B6",
+    "sidebar.backgroundColor": "#F2E5D3",
+}
+
+
 def _tela(args, config: Config) -> int:
     tela = Path(__file__).with_name("tela.py")
     os.execv(sys.executable, [
         sys.executable, "-m", "streamlit", "run", str(tela),
         "--server.address", args.host, "--server.port", str(args.porta or config.porta_tela),
         "--server.headless", "true", "--browser.gatherUsageStats", "false",
-        "--client.toolbarMode", "minimal", "--theme.primaryColor", "#1f5fa8",
+        "--client.toolbarMode", "minimal", "--server.enableStaticServing", "true",
+        *(f"--theme.{opcao}={valor}" for opcao, valor in TEMA.items()),
         "--server.maxUploadSize", str(max(1, int(config.max_mb))),
     ])  # fmt: skip
 
