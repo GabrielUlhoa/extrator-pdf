@@ -52,7 +52,11 @@ Resultados reais, só com regras:
 - **Tempo de CPU por documento** (mediana): 0,06 s nos digitais e entre 2,2 e 3,6 s nos digitalizados.
 - **"0 aprovados com erro" vale para este conjunto**, que não tem frete, desconto nem várias notas por arquivo. Uma revisão independente achou erros desse tipo, que foram corrigidos e viraram [testes](tests/test_casos_dificeis.py).
 
-As regras mudaram depois dessa revisão, então o resultado atual do layout D não é mais um teste cego. O [primeiro resultado](docs/resultados/primeira-avaliacao.md), obtido às cegas, também foi 0 de 24, sem nenhum erro aprovado. Tabelas completas: [avaliação atual](docs/resultados/avaliacao.md).
+As regras mudaram depois dessa revisão, então o resultado atual do layout D não é mais um teste cego. O [primeiro resultado](docs/resultados/primeira-avaliacao.md), obtido às cegas, também foi 0 de 24, sem nenhum erro aprovado.
+
+A revisão teve um custo: no layout D, o acerto do valor total caiu de 24 para 21 dos 24 documentos. Nas três digitalizações pesadas afetadas, o OCR deforma o rótulo "Meio de pagamento", que marca o fim da tabela de itens. A tabela avança até o fim da página, e as regras novas não buscam o total dentro dela. O campo fica nulo e o documento vai para revisão. Isso não foi corrigido para não ajustar as regras ao conjunto de teste.
+
+Tabelas completas: [avaliação atual](docs/resultados/avaliacao.md).
 
 ![Exemplos dos quatro layouts](docs/imagens/layouts.png)
 
